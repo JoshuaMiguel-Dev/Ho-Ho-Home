@@ -50,11 +50,6 @@ export function Layout() {
           </div>
 
           <div className="flex items-center gap-2">
-            {import.meta.env.DEV && devDateOverride && (
-              <span className="rounded-full bg-cranberry px-2.5 py-0.5 text-xs font-bold text-white border-2 border-cocoa">
-                Dev: {devDateOverride}
-              </span>
-            )}
             <button
               type="button"
               onClick={() =>
@@ -84,6 +79,11 @@ export function Layout() {
             </span>
           </div>
         </div>
+        {import.meta.env.DEV && devDateOverride && (
+          <div className="border-t-2 border-cocoa bg-cranberry px-4 py-1 text-center text-xs font-bold text-white">
+            Dev Time-Travel Active: {devDateOverride}
+          </div>
+        )}
       </header>
 
       {(storageWarning || saveError) && (
@@ -97,7 +97,7 @@ export function Layout() {
               <button
                 type="button"
                 onClick={dismissStorageWarning}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-cocoa bg-cream text-cocoa cursor-pointer"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-cocoa bg-cream text-cocoa cursor-pointer"
                 aria-label="Dismiss storage notice"
               >
                 <CloseIcon className="h-4 w-4" />
@@ -110,7 +110,7 @@ export function Layout() {
               <button
                 type="button"
                 onClick={dismissSaveError}
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-cocoa bg-cream text-cocoa cursor-pointer"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-cocoa bg-cream text-cocoa cursor-pointer"
                 aria-label="Dismiss save error"
               >
                 <CloseIcon className="h-4 w-4" />

@@ -329,6 +329,13 @@ export function CozyRoomBoard() {
     setAnnouncement(
       `Selected ${name}. Tap any room spot or use arrow keys and Enter to place.`,
     );
+    const existing = state.placements.find((p) => p.decorationId === id);
+    const targetCellId = existing
+      ? `cell-${existing.col}-${existing.row}`
+      : 'cell-3-2';
+    window.requestAnimationFrame(() => {
+      cellRefs.current.get(targetCellId)?.focus({ preventScroll: true });
+    });
   }
 
   function handleCellClick(col: number, row: number) {

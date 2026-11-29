@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
 import { AppStateProvider, useAppState } from './context/AppStateContext';
 import { AdventPage } from './pages/AdventPage';
@@ -37,10 +38,12 @@ function AppRoutes() {
 
 export function App() {
   return (
-    <AppStateProvider>
-      <BrowserRouter>
-        <AppRoutes />
-      </BrowserRouter>
-    </AppStateProvider>
+    <ErrorBoundary>
+      <AppStateProvider>
+        <BrowserRouter>
+          <AppRoutes />
+        </BrowserRouter>
+      </AppStateProvider>
+    </ErrorBoundary>
   );
 }

@@ -76,6 +76,17 @@ export function AdventPage() {
         </span>
       </div>
 
+      {readyCount === 0 && state.openedDoors.length === 0 && (
+        <div className="diorama-card bg-snow p-4 text-sm text-cocoa">
+          <p className="font-bold text-pine">Counting down to December 1!</p>
+          <p className="mt-1">
+            All 24 doors are tucked shut for now. Come back starting Dec 1 to
+            unwrap one cozy decoration every day—missed days stay open for
+            catch-up.
+          </p>
+        </div>
+      )}
+
       {lockedNotice && (
         <div
           role="status"
