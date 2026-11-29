@@ -101,6 +101,21 @@
   animation: door-reveal 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes hearth-flicker {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(1.05);
+  }
+}
+
+.hearth-flame {
+  transform-origin: 350px 340px;
+  animation: hearth-flicker 2.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

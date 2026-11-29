@@ -8,7 +8,9 @@ import {
   CollectionIcon,
   HomeIcon,
   SettingsIcon,
+  SnowflakeIcon,
 } from './NavIcons';
+import { SnowfallOverlay } from './SnowfallOverlay';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Home', Icon: HomeIcon, end: true },
@@ -25,10 +27,12 @@ export function Layout() {
     saveError,
     dismissSaveError,
     devDateOverride,
+    updateSettings,
   } = useAppState();
 
   return (
     <div className="min-h-dvh bg-cream text-cocoa flex flex-col">
+      <SnowfallOverlay />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-pine focus:px-4 focus:py-2 focus:text-cream"
@@ -51,6 +55,27 @@ export function Layout() {
                 Dev: {devDateOverride}
               </span>
             )}
+            <button
+              type="button"
+              onClick={() =>
+                updateSettings({ snowEnabled: !state.settings.snowEnabled })
+              }
+              aria-pressed={state.settings.snowEnabled}
+              aria-label={
+                state.settings.snowEnabled
+                  ? 'Turn falling snow off'
+                  : 'Turn falling snow on'
+              }
+              title={state.settings.snowEnabled ? 'Snow on' : 'Snow off'}
+              className={[
+                'flex h-11 w-11 items-center justify-center rounded-full border-2 border-cocoa transition-colors cursor-pointer',
+                state.settings.snowEnabled
+                  ? 'bg-snow text-pine'
+                  : 'bg-pine text-cream/70',
+              ].join(' ')}
+            >
+              <SnowflakeIcon className="h-5 w-5" />
+            </button>
             <span
               className="rounded-full bg-gold px-3 py-1 text-sm font-bold text-cocoa border-2 border-cocoa"
               aria-label={`${state.openedDoors.length} of 24 advent doors opened`}
