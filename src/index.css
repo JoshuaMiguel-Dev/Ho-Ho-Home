@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+@theme {
+  /* Core palette */
+  --color-cream: #FFF8EC;
+  --color-pine: #1F4D3A;
+  --color-cranberry: #B3262E;
+  --color-gold: #E8B04B;
+  --color-cocoa: #4A2F27;
+  --color-snow: #DCEBF5;
+
+  /* Typography */
+  --font-display: "Fredoka", ui-rounded, system-ui, sans-serif;
+  --font-body: "DM Sans", system-ui, -apple-system, sans-serif;
+
+  /* Paper-cut diorama styling */
+  --shadow-diorama: 0 3px 0 #4A2F27;
+  --shadow-diorama-sm: 0 2px 0 #4A2F27;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-cream);
+    color: var(--color-cocoa);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.55;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    color: var(--color-pine);
+    line-height: 1.2;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-pine);
+    outline-offset: 2px;
+  }
+}
+
+.diorama-card {
+  border: 2.5px solid var(--color-cocoa);
+  border-radius: 16px;
+  box-shadow: var(--shadow-diorama);
+}
+
+.diorama-btn {
+  min-height: 44px;
+  min-width: 44px;
+  border: 2.5px solid var(--color-cocoa);
+  border-radius: 9999px;
+  box-shadow: var(--shadow-diorama-sm);
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.diorama-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 #4A2F27;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
