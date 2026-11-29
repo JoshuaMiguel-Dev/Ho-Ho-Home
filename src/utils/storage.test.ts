@@ -33,7 +33,7 @@ function createMemoryStorage(): Storage {
 const sampleState: AppState = {
   version: STORAGE_VERSION,
   name: 'Mina',
-  openedDoors: [1, 2],
+  openedDoors: [1, 9],
   placements: [
     { decorationId: 'santa-cat', col: 2, row: 3 },
     { decorationId: 'snowman', col: 4, row: 4 },
@@ -130,6 +130,11 @@ describe('export and import validation', () => {
         ],
       },
       { ...sampleState, extraInjectedField: 'nope' },
+      {
+        ...sampleState,
+        openedDoors: [1],
+        placements: [{ decorationId: 'star-topper', col: 0, row: 0 }],
+      },
     ];
 
     for (const payload of badPayloads) {

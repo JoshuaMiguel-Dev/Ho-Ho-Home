@@ -1,12 +1,18 @@
 import { z } from 'zod';
+import { DECORATIONS } from '../content/decorations';
 import {
   DECORATION_IDS,
   ROOM_GRID_COLS,
   ROOM_GRID_ROWS,
   STORAGE_VERSION,
   type AppState,
+  type DecorationId,
   type DoorDay,
 } from '../types/app';
+
+const DECORATION_DAY_MAP = new Map<DecorationId, DoorDay>(
+  DECORATIONS.map((item) => [item.id, item.day]),
+);
 
 export const MAX_IMPORT_BYTES = 64 * 1024; // 64 KB
 export const MIN_NAME_LENGTH = 1;
@@ -72,4 +78,16 @@ export const appStateSchema: z.ZodType<AppState> = z
       ),
     settings: userSettingsSchema,
   })
-  .strict();
+  .strict()
+  .refine(
+    (state) => {
+      const openedSet = new Set(state.openedDoors);
+      return state.placements.every((item) => {
+        const requiredDay = DECORATION_DAY_MAP.get(item.decorationId);
+        return requiredDay !== undefined && openedSet.has(requiredDay);
+      });
+    },
+    {
+      message: 'Placed decorations must belong to opened advent doors.',
+    },
+  );
