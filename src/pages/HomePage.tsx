@@ -1,3 +1,4 @@
+import { CozyRoomBoard } from '../components/CozyRoomBoard';
 import { useAppState } from '../context/AppStateContext';
 
 export function HomePage() {
@@ -10,9 +11,11 @@ export function HomePage() {
           Welcome home, {state.name}!
         </h1>
         <p className="mt-1 text-base text-cocoa">
-          Your cozy room scene and Christmas countdown are on the way.
+          Arrange your collected keepsakes anywhere in the room—every change saves automatically.
         </p>
       </div>
+
+      <CozyRoomBoard />
     </section>
   );
 }

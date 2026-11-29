@@ -66,6 +66,41 @@
   box-shadow: 0 0 0 #4A2F27;
 }
 
+@keyframes kawaii-pop {
+  0% {
+    transform: scale(0.75);
+  }
+  65% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-pop {
+  animation: kawaii-pop 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes door-reveal {
+  0% {
+    transform: scale(0.86) rotate(-3deg);
+    opacity: 0.2;
+  }
+  70% {
+    transform: scale(1.04) rotate(1deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+.animate-door-reveal {
+  animation: door-reveal 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
