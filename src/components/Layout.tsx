@@ -1,0 +1,133 @@
+import { NavLink, Outlet } from 'react-router-dom';
+import { AppLogoSvg } from '../art/AppLogoSvg';
+import { appName } from '../config/app';
+import { useAppState } from '../context/AppStateContext';
+import {
+  CalendarIcon,
+  CloseIcon,
+  CollectionIcon,
+  HomeIcon,
+  SettingsIcon,
+} from './NavIcons';
+
+const NAV_ITEMS = [
+  { to: '/', label: 'Home', Icon: HomeIcon, end: true },
+  { to: '/advent', label: 'Advent', Icon: CalendarIcon, end: false },
+  { to: '/collection', label: 'Items', Icon: CollectionIcon, end: false },
+  { to: '/settings', label: 'Settings', Icon: SettingsIcon, end: false },
+] as const;
+
+export function Layout() {
+  const {
+    state,
+    storageWarning,
+    dismissStorageWarning,
+    saveError,
+    dismissSaveError,
+    devDateOverride,
+  } = useAppState();
+
+  return (
+    <div className="min-h-dvh bg-cream text-cocoa flex flex-col">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-full focus:bg-pine focus:px-4 focus:py-2 focus:text-cream"
+      >
+        Skip to content
+      </a>
+
+      <header className="sticky top-0 z-30 bg-pine text-cream border-b-[2.5px] border-cocoa">
+        <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-2.5">
+          <div className="flex items-center gap-2.5">
+            <AppLogoSvg className="h-9 w-9 shrink-0" />
+            <span className="font-display text-[20px] font-semibold tracking-tight text-cream">
+              {appName}
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {import.meta.env.DEV && devDateOverride && (
+              <span className="rounded-full bg-cranberry px-2.5 py-0.5 text-xs font-bold text-white border-2 border-cocoa">
+                Dev: {devDateOverride}
+              </span>
+            )}
+            <span
+              className="rounded-full bg-gold px-3 py-1 text-sm font-bold text-cocoa border-2 border-cocoa"
+              aria-label={`${state.openedDoors.length} of 24 advent doors opened`}
+            >
+              {state.openedDoors.length}/24
+            </span>
+          </div>
+        </div>
+      </header>
+
+      {(storageWarning || saveError) && (
+        <div
+          role="alert"
+          className="mx-auto mt-3 w-full max-w-2xl px-4 space-y-2"
+        >
+          {storageWarning && (
+            <div className="diorama-card flex items-start justify-between gap-3 bg-snow px-4 py-3 text-sm text-cocoa">
+              <p>{storageWarning}</p>
+              <button
+                type="button"
+                onClick={dismissStorageWarning}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-cocoa bg-cream text-cocoa cursor-pointer"
+                aria-label="Dismiss storage notice"
+              >
+                <CloseIcon className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+          {saveError && (
+            <div className="diorama-card flex items-start justify-between gap-3 bg-cranberry px-4 py-3 text-sm font-medium text-white">
+              <p>{saveError}</p>
+              <button
+                type="button"
+                onClick={dismissSaveError}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-cocoa bg-cream text-cocoa cursor-pointer"
+                aria-label="Dismiss save error"
+              >
+                <CloseIcon className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      <main
+        id="main-content"
+        className="relative z-10 mx-auto w-full max-w-2xl flex-1 px-4 pt-5 pb-24"
+      >
+        <Outlet />
+      </main>
+
+      <nav
+        aria-label="Main navigation"
+        className="fixed right-0 bottom-0 left-0 z-30 border-t-[2.5px] border-cocoa bg-cream/98"
+      >
+        <ul className="mx-auto grid max-w-2xl grid-cols-4 gap-1 px-2 py-1.5">
+          {NAV_ITEMS.map(({ to, label, Icon, end }) => (
+            <li key={to}>
+              <NavLink
+                to={to}
+                end={end}
+                className={({ isActive }) =>
+                  [
+                    'flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-2 py-1 text-xs font-bold transition-colors',
+                    isActive
+                      ? 'bg-pine text-cream border-2 border-cocoa shadow-[0_2px_0_#4A2F27]'
+                      : 'text-cocoa hover:bg-snow/80',
+                  ].join(' ')
+                }
+              >
+                <Icon className="h-5 w-5" />
+                <span>{label}</span>
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+  );
+}
