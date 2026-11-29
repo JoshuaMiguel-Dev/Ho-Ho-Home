@@ -1,3 +1,4 @@
+import { CountdownBanner } from '../components/CountdownBanner';
 import { CozyRoomBoard } from '../components/CozyRoomBoard';
 import { useAppState } from '../context/AppStateContext';
 
@@ -15,6 +16,7 @@ export function HomePage() {
         </p>
       </div>
 
+      <CountdownBanner />
       <CozyRoomBoard />
     </section>
   );
