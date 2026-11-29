@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
+import { PwaUpdatePrompt } from './components/PwaUpdatePrompt';
 import { AppStateProvider, useAppState } from './context/AppStateContext';
 import { AdventPage } from './pages/AdventPage';
 import { CollectionPage } from './pages/CollectionPage';
@@ -42,6 +43,7 @@ export function App() {
       <AppStateProvider>
         <BrowserRouter>
           <AppRoutes />
+          <PwaUpdatePrompt />
         </BrowserRouter>
       </AppStateProvider>
     </ErrorBoundary>
