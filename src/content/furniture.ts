@@ -18,13 +18,19 @@ export interface FurnitureItem {
 export const FURNITURE_ITEMS: readonly FurnitureItem[] = [
   {
     id: 'armchair',
-    name: 'Cozy Armchair',
+    name: 'Armchair',
     category: 'indoor',
     description: 'A plump cranberry reading chair made for warm blankets.',
   },
   {
+    id: 'plush-sofa',
+    name: 'Plush Sofa',
+    category: 'indoor',
+    description: 'A tufted pine-green loveseat with a festive throw pillow.',
+  },
+  {
     id: 'bookshelf',
-    name: 'Pine Bookshelf',
+    name: 'Bookshelf',
     category: 'indoor',
     description: 'A neat wooden shelf packed with winter storybooks.',
   },
@@ -35,10 +41,34 @@ export const FURNITURE_ITEMS: readonly FurnitureItem[] = [
     description: 'A round wooden table just right for cocoa and cookies.',
   },
   {
+    id: 'cocoa-bar',
+    name: 'Cocoa Bar',
+    category: 'indoor',
+    description: 'A cozy wooden cocoa cart with steaming mugs and cookie jars.',
+  },
+  {
     id: 'floor-lamp',
     name: 'Warm Lamp',
     category: 'indoor',
     description: 'A glowing gold shade lamp to soften chilly evenings.',
+  },
+  {
+    id: 'vintage-radio',
+    name: 'Holiday Radio',
+    category: 'indoor',
+    description: 'A retro wooden tabletop radio humming soft carols.',
+  },
+  {
+    id: 'gift-stack',
+    name: 'Gift Stack',
+    category: 'indoor',
+    description: 'A joyful stack of ribbon-tied holiday presents.',
+  },
+  {
+    id: 'cuckoo-clock',
+    name: 'Chalet Clock',
+    category: 'indoor',
+    description: 'A carved wooden cuckoo wall clock with a swinging gold pendulum.',
   },
   {
     id: 'cat-bed',
@@ -48,7 +78,7 @@ export const FURNITURE_ITEMS: readonly FurnitureItem[] = [
   },
   {
     id: 'rocking-chair',
-    name: 'Rocking Chair',
+    name: 'Rocker',
     category: 'indoor',
     description: 'A classic cottage rocker for slow snowy nights.',
   },
@@ -59,8 +89,26 @@ export const FURNITURE_ITEMS: readonly FurnitureItem[] = [
     description: 'A frost-dusted garden bench overlooking the cottage.',
   },
   {
+    id: 'snow-arch',
+    name: 'Pine Arch',
+    category: 'garden',
+    description: 'A snowy evergreen garden archway tied with a cranberry bow.',
+  },
+  {
+    id: 'garden-snowman',
+    name: 'Snowman',
+    category: 'garden',
+    description: 'A cheerful yard snowman wearing a cozy pine scarf.',
+  },
+  {
+    id: 'wooden-sled',
+    name: 'Timber Sled',
+    category: 'garden',
+    description: 'A vintage slatted sled with golden runners ready for snow hills.',
+  },
+  {
     id: 'lamp-post',
-    name: 'Garden Lantern',
+    name: 'Lantern Post',
     category: 'garden',
     description: 'A cozy iron post with a glowing golden snow lantern.',
   },
@@ -72,7 +120,7 @@ export const FURNITURE_ITEMS: readonly FurnitureItem[] = [
   },
   {
     id: 'mailbox',
-    name: 'Holiday Mailbox',
+    name: 'Mailbox',
     category: 'garden',
     description: 'A cranberry postbox waiting for holiday cards.',
   },
@@ -84,7 +132,7 @@ export const FURNITURE_ITEMS: readonly FurnitureItem[] = [
   },
   {
     id: 'firewood-rack',
-    name: 'Firewood Stack',
+    name: 'Firewood',
     category: 'garden',
     description: 'Split birch and oak logs stacked neat for the hearth.',
   },
@@ -145,6 +193,9 @@ export const WALLPAPER_OPTIONS: ReadonlyArray<{
   { id: 'pine-tartan', label: 'Pine Cottage', swatch: '#DCE7DD' },
   { id: 'snow-stars', label: 'Snowy Stars', swatch: '#DCEBF5' },
   { id: 'cocoa-wood', label: 'Warm Timber', swatch: '#EAD6BC' },
+  { id: 'cranberry-stripe', label: 'Cranberry Blush', swatch: '#F7DFDF' },
+  { id: 'gingerbread-check', label: 'Gingerbread', swatch: '#F2DCC0' },
+  { id: 'midnight-gold', label: 'Midnight Stars', swatch: '#273E52' },
 ];
 
 export const TREE_STYLE_OPTIONS: ReadonlyArray<{
@@ -155,6 +206,8 @@ export const TREE_STYLE_OPTIONS: ReadonlyArray<{
   { id: 'classic-pine', label: 'Classic Pine', swatch: '#1F4D3A' },
   { id: 'snow-frosted', label: 'Snow Frosted', swatch: '#DCEBF5' },
   { id: 'golden-glow', label: 'Golden Sparkle', swatch: '#E8B04B' },
+  { id: 'berry-ribbon', label: 'Berry Ribbon', swatch: '#B3262E' },
+  { id: 'frosted-mint', label: 'Frosted Mint', swatch: '#4D8A73' },
 ];
 
 export const SKY_MOOD_OPTIONS: ReadonlyArray<{
@@ -166,6 +219,8 @@ export const SKY_MOOD_OPTIONS: ReadonlyArray<{
   { id: 'twilight-snow', label: 'Winter Dusk', swatch: '#DCEBF5' },
   { id: 'starry-night', label: 'Starry Night', swatch: '#28455C' },
   { id: 'morning-frost', label: 'Frosty Morning', swatch: '#EAF4FA' },
+  { id: 'cozy-sunrise', label: 'Warm Sunrise', swatch: '#F6D8B8' },
+  { id: 'berry-sunset', label: 'Winter Sunset', swatch: '#E8B7B2' },
   {
     id: 'aurora-glow',
     label: 'Aurora Sky',
@@ -182,6 +237,8 @@ export const CAT_HAT_OPTIONS: ReadonlyArray<{
   { id: 'reindeer-beanie', label: 'Pine Beanie' },
   { id: 'gold-crown', label: 'Star Crown' },
   { id: 'cozy-scarf', label: 'Cozy Bow' },
+  { id: 'elf-cap', label: 'Elf Cap' },
+  { id: 'chef-toque', label: 'Baker Hat' },
   { id: 'none', label: 'No Hat' },
 ];
 
@@ -200,13 +257,18 @@ const HANGING_OR_WALL_ITEMS = new Set<PlaceableId>([
   'holly-wreath',
   'knitted-mitten',
   'paper-lantern',
+  'cuckoo-clock',
 ]);
 
 const PLACEABLE_SCALE_MAP: Partial<Record<PlaceableId, number>> = {
-  // Tall standing furniture & garden posts
+  // Tall standing furniture & garden arches/posts
   bookshelf: 1.42,
   'floor-lamp': 1.42,
   'lamp-post': 1.45,
+  'snow-arch': 1.48,
+  'plush-sofa': 1.38,
+  'cocoa-bar': 1.34,
+  'garden-snowman': 1.34,
   'aurora-crystal-tree': 1.24,
   // Medium floor & yard furniture
   armchair: 1.28,
@@ -214,9 +276,13 @@ const PLACEABLE_SCALE_MAP: Partial<Record<PlaceableId, number>> = {
   'garden-bench': 1.28,
   birdhouse: 1.22,
   mailbox: 1.22,
+  'wooden-sled': 1.18,
+  'cuckoo-clock': 1.18,
   'potted-holly': 1.16,
   'firewood-rack': 1.15,
   'coffee-table': 1.15,
+  'gift-stack': 1.12,
+  'vintage-radio': 1.05,
   'cat-bed': 1.05,
   // Small tabletop & tree keepsakes
   'cocoa-mug': 0.76,

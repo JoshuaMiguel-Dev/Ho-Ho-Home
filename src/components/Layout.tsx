@@ -1,9 +1,11 @@
+import { useCallback, useMemo, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { AppLogoSvg } from '../art/AppLogoSvg';
 import { appName } from '../config/app';
 import { useAppState } from '../context/AppStateContext';
+import { getStreakSummary } from '../utils/streak';
 import { AmbientSoundPlayer } from './AmbientSoundPlayer';
-import { DailyNoteWidget } from './DailyNoteWidget';
+import { DailyNoteWidget, EnvelopeIcon } from './DailyNoteWidget';
 import {
   CalendarIcon,
   CardIcon,
@@ -28,8 +30,11 @@ const NAV_ITEMS = [
 export function Layout() {
   const { pathname } = useLocation();
   const isHome = pathname === '/';
+  const [letterModalOpen, setLetterModalOpen] = useState(false);
+
   const {
     state,
+    now,
     storageWarning,
     dismissStorageWarning,
     saveError,
@@ -37,6 +42,14 @@ export function Layout() {
     devDateOverride,
     updateSettings,
   } = useAppState();
+
+  const streakSummary = useMemo(
+    () => getStreakSummary(state.streak, now),
+    [state.streak, now],
+  );
+
+  const handleOpenLetters = useCallback(() => setLetterModalOpen(true), []);
+  const handleCloseLetters = useCallback(() => setLetterModalOpen(false), []);
 
   return (
     <div className="h-dvh w-full overflow-hidden bg-cream text-cocoa flex flex-col">
@@ -51,7 +64,7 @@ export function Layout() {
       </a>
 
       <header className="shrink-0 z-30 bg-pine text-cream border-b-[2.5px] border-cocoa">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-3 sm:px-4 py-1.5">
+        <div className="mx-auto flex max-w-3xl lg:max-w-6xl items-center justify-between gap-2 px-3 sm:px-5 py-1.5 lg:py-2">
           <div className="flex items-center gap-2 min-w-0">
             <AppLogoSvg
               catHat={state.cosmetics.catHat}
@@ -63,6 +76,35 @@ export function Layout() {
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
+            {/* Dedicated Letterbox / Daily Messages Button */}
+            <button
+              type="button"
+              onClick={handleOpenLetters}
+              aria-label={
+                streakSummary.noteWaitingToday
+                  ? 'Open waiting daily letter and messages'
+                  : 'Open daily letter and saved messages'
+              }
+              title="Holiday Letters & Daily Note"
+              className={[
+                'relative flex h-10 sm:h-11 items-center justify-center gap-1.5 rounded-full border-2 border-cocoa px-2.5 sm:px-3 transition-colors cursor-pointer',
+                streakSummary.noteWaitingToday
+                  ? 'bg-cranberry text-white shadow-[0_1.5px_0_#4A2F27]'
+                  : 'bg-cream text-pine hover:bg-snow',
+              ].join(' ')}
+            >
+              <EnvelopeIcon className="h-5 w-5 shrink-0" />
+              <span className="hidden sm:inline text-xs font-bold">
+                Letters
+              </span>
+              {streakSummary.noteWaitingToday && (
+                <span
+                  aria-hidden="true"
+                  className="absolute -top-1 -right-1 h-3 w-3 rounded-full bg-gold border-2 border-cocoa"
+                />
+              )}
+            </button>
+
             <button
               type="button"
               onClick={() =>
@@ -124,48 +166,50 @@ export function Layout() {
         )}
       </header>
 
-      <div className="shrink-0 z-20">
-        <DailyNoteWidget />
+      <DailyNoteWidget
+        isOpen={letterModalOpen}
+        onOpen={handleOpenLetters}
+        onClose={handleCloseLetters}
+      />
 
-        {(storageWarning || saveError) && (
-          <div
-            role="alert"
-            className="mx-auto mt-1.5 w-full max-w-3xl px-3 sm:px-4 space-y-1.5"
-          >
-            {storageWarning && (
-              <div className="diorama-card flex items-center justify-between gap-2 bg-snow px-3 py-2 text-xs text-cocoa">
-                <p>{storageWarning}</p>
-                <button
-                  type="button"
-                  onClick={dismissStorageWarning}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-cocoa bg-cream text-cocoa cursor-pointer"
-                  aria-label="Dismiss storage notice"
-                >
-                  <CloseIcon className="h-4 w-4" />
-                </button>
-              </div>
-            )}
-            {saveError && (
-              <div className="diorama-card flex items-center justify-between gap-2 bg-cranberry px-3 py-2 text-xs font-medium text-white">
-                <p>{saveError}</p>
-                <button
-                  type="button"
-                  onClick={dismissSaveError}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-cocoa bg-cream text-cocoa cursor-pointer"
-                  aria-label="Dismiss save error"
-                >
-                  <CloseIcon className="h-4 w-4" />
-                </button>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
+      {(storageWarning || saveError) && (
+        <div
+          role="alert"
+          className="shrink-0 mx-auto mt-1.5 w-full max-w-3xl lg:max-w-6xl px-3 sm:px-5 space-y-1.5"
+        >
+          {storageWarning && (
+            <div className="diorama-card flex items-center justify-between gap-2 bg-snow px-3 py-2 text-xs text-cocoa">
+              <p>{storageWarning}</p>
+              <button
+                type="button"
+                onClick={dismissStorageWarning}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-cocoa bg-cream text-cocoa cursor-pointer"
+                aria-label="Dismiss storage notice"
+              >
+                <CloseIcon className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+          {saveError && (
+            <div className="diorama-card flex items-center justify-between gap-2 bg-cranberry px-3 py-2 text-xs font-medium text-white">
+              <p>{saveError}</p>
+              <button
+                type="button"
+                onClick={dismissSaveError}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-cocoa bg-cream text-cocoa cursor-pointer"
+                aria-label="Dismiss save error"
+              >
+                <CloseIcon className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+        </div>
+      )}
 
       {isHome ? (
         <main
           id="main-content"
-          className="relative mx-auto flex w-full max-w-3xl flex-1 min-h-0 flex-col overflow-hidden px-2.5 sm:px-4 py-1.5"
+          className="relative mx-auto flex w-full max-w-3xl lg:max-w-6xl flex-1 min-h-0 flex-col overflow-hidden px-2.5 sm:px-5 py-1.5 lg:py-3"
         >
           <Outlet />
         </main>
@@ -174,7 +218,7 @@ export function Layout() {
           id="main-content"
           className="studio-scroll relative flex-1 min-h-0 overflow-y-auto overscroll-contain"
         >
-          <div className="mx-auto w-full max-w-3xl px-3 sm:px-4 pt-3 pb-6">
+          <div className="mx-auto w-full max-w-3xl lg:max-w-5xl px-3 sm:px-5 pt-4 pb-8">
             <Outlet />
           </div>
         </main>
@@ -184,7 +228,7 @@ export function Layout() {
         aria-label="Main navigation"
         className="shrink-0 z-30 border-t-[2.5px] border-cocoa bg-cream"
       >
-        <ul className="mx-auto grid max-w-3xl grid-cols-5 gap-1 px-1.5 py-1">
+        <ul className="mx-auto grid max-w-3xl lg:max-w-2xl grid-cols-5 gap-1.5 px-2 py-1 lg:py-1.5">
           {NAV_ITEMS.map(({ to, label, Icon, end }) => (
             <li key={to}>
               <NavLink
@@ -192,7 +236,7 @@ export function Layout() {
                 end={end}
                 className={({ isActive }) =>
                   [
-                    'flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-bold transition-colors',
+                    'flex min-h-[44px] flex-col lg:flex-row items-center justify-center gap-0.5 lg:gap-1.5 rounded-xl px-1.5 py-1 text-[11px] lg:text-xs font-bold transition-colors',
                     isActive
                       ? 'bg-pine text-cream border-2 border-cocoa shadow-[0_2px_0_#4A2F27]'
                       : 'text-cocoa hover:bg-snow/80',

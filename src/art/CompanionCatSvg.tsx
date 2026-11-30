@@ -23,6 +23,8 @@ const COAT_STYLES = {
   ginger: { body: '#E8A55C', belly: '#FFF8EC', stripe: '#B86B2B' },
   tuxedo: { body: '#5A4138', belly: '#FFF8EC', stripe: '#3E2B24' },
   snow: { body: '#FFFFFF', belly: '#DCEBF5', stripe: '#DCEBF5' },
+  calico: { body: '#FFF8EC', belly: '#FFFFFF', stripe: '#E8A55C' },
+  'silver-tabby': { body: '#C6D4DF', belly: '#F2F7FB', stripe: '#6B7E8C' },
 } as const;
 
 export function CompanionCatSvg({
@@ -140,7 +142,7 @@ export function CompanionCatSvg({
         />
         <ellipse cx="48" cy={isNapping ? 59 : 57} rx="14" ry="8" fill={colors.belly} />
 
-        {(cat.coat === 'cream' || cat.coat === 'ginger') && (
+        {(cat.coat === 'cream' || cat.coat === 'ginger' || cat.coat === 'silver-tabby') && (
           <path
             d={
               isNapping
@@ -151,6 +153,13 @@ export function CompanionCatSvg({
             strokeWidth="3"
             strokeLinecap="round"
           />
+        )}
+
+        {cat.coat === 'calico' && (
+          <g>
+            <ellipse cx="34" cy={isNapping ? 52 : 49} rx="7" ry="5.5" fill="#E8A55C" />
+            <ellipse cx="52" cy={isNapping ? 50 : 47} rx="6" ry="5" fill="#5A4138" />
+          </g>
         )}
 
         {/* Outfit: Pine Sweater */}
@@ -218,6 +227,66 @@ export function CompanionCatSvg({
               fill="#E8B04B"
               stroke={STROKE}
               strokeWidth="2.5"
+            />
+          </g>
+        )}
+
+        {/* Outfit: Winter Cape */}
+        {cat.outfit === 'winter-cape' && (
+          <g>
+            <path
+              d={
+                isNapping
+                  ? 'M26 48 Q 48 42 66 47 L60 63 Q 42 66 24 61 Z'
+                  : 'M26 44 Q 48 38 66 43 L60 59 Q 42 63 24 57 Z'
+              }
+              fill="#B3262E"
+              stroke={STROKE}
+              strokeWidth="3"
+              strokeLinejoin="round"
+            />
+            <path
+              d={isNapping ? 'M25 60 Q 42 65 59 62' : 'M25 56 Q 42 61 59 58'}
+              stroke="#FFF8EC"
+              strokeWidth="4.5"
+              strokeLinecap="round"
+              fill="none"
+            />
+            <circle cx="59" cy={isNapping ? 48 : 44} r="3.5" fill="#E8B04B" stroke={STROKE} strokeWidth="2" />
+          </g>
+        )}
+
+        {/* Outfit: Baker Apron */}
+        {cat.outfit === 'baker-apron' && (
+          <g>
+            <rect
+              x="30"
+              y={isNapping ? 47 : 43}
+              width="34"
+              height={isNapping ? 19 : 21}
+              rx="8"
+              fill="#FFF8EC"
+              stroke={STROKE}
+              strokeWidth="2.8"
+            />
+            <rect
+              x="38"
+              y={isNapping ? 54 : 51}
+              width="16"
+              height="9"
+              rx="3"
+              fill="#DCEBF5"
+              stroke={STROKE}
+              strokeWidth="2.2"
+            />
+            <line
+              x1="49"
+              y1={isNapping ? 53 : 50}
+              x2="52"
+              y2={isNapping ? 46 : 43}
+              stroke="#8C5A3C"
+              strokeWidth="3"
+              strokeLinecap="round"
             />
           </g>
         )}
@@ -339,6 +408,39 @@ export function CompanionCatSvg({
               <ellipse cx="57" cy="17" rx="7" ry="4.5" fill="#B3262E" stroke={STROKE} strokeWidth="2.6" />
               <ellipse cx="69" cy="17" rx="7" ry="4.5" fill="#B3262E" stroke={STROKE} strokeWidth="2.6" />
               <circle cx="63" cy="17" r="3.5" fill="#E8B04B" stroke={STROKE} strokeWidth="2.2" />
+            </g>
+          )}
+
+          {cat.hat === 'elf-cap' && (
+            <g>
+              <path
+                d="M47 20 C52 6 73 4 84 14 C78 19 73 20 77 21 Z"
+                fill="#1F4D3A"
+                stroke={STROKE}
+                strokeWidth="3"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M46 21 L52 15 L58 21 L64 15 L70 21 L76 15 L80 21 Z"
+                fill="#B3262E"
+                stroke={STROKE}
+                strokeWidth="2.4"
+                strokeLinejoin="round"
+              />
+              <circle cx="85" cy="14" r="4.2" fill="#E8B04B" stroke={STROKE} strokeWidth="2.4" />
+            </g>
+          )}
+
+          {cat.hat === 'chef-toque' && (
+            <g>
+              <path
+                d="M48 18 C43 8 52 2 58 6 C61 0 69 0 71 6 C77 2 84 8 78 18 Z"
+                fill="#FFF8EC"
+                stroke={STROKE}
+                strokeWidth="2.8"
+                strokeLinejoin="round"
+              />
+              <rect x="49" y="15" width="28" height="6.5" rx="2.5" fill="#FFF8EC" stroke={STROKE} strokeWidth="2.6" />
             </g>
           )}
         </g>

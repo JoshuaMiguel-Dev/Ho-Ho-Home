@@ -69,33 +69,33 @@ export function HomePage() {
   }, [showStatusModal]);
 
   return (
-    <section className="flex h-full min-h-0 flex-col gap-1.5 overflow-hidden">
-      {/* Compact Pinned Status Strip: Greeting + Countdown + 7-Bulb Streak */}
-      <div className="shrink-0 flex items-center justify-between gap-2 rounded-2xl border-[2.5px] border-cocoa bg-pine px-2.5 py-1.5 text-cream shadow-[0_2px_0_#4A2F27]">
+    <section className="flex h-full min-h-0 flex-col gap-1.5 lg:gap-3 overflow-hidden">
+      {/* Compact Pinned Status Strip (spacious on PC, tight on mobile) */}
+      <div className="shrink-0 flex items-center justify-between gap-2 rounded-2xl border-[2.5px] border-cocoa bg-pine px-2.5 sm:px-4 py-1.5 lg:py-2.5 text-cream shadow-[0_2px_0_#4A2F27]">
         <button
           type="button"
           onClick={() => setShowStatusModal(true)}
-          className="flex min-w-0 flex-1 items-center gap-2 text-left cursor-pointer"
+          className="flex min-w-0 flex-1 items-center gap-2 lg:gap-4 text-left cursor-pointer"
           aria-label={`Welcome home ${state.name}. ${compactCountdownText}. Tap to view countdown and Christmas lights.`}
         >
-          <div className="min-w-0">
-            <h1 className="truncate font-display text-[15px] sm:text-[17px] font-semibold leading-tight text-cream">
+          <div className="min-w-0 flex flex-col lg:flex-row lg:items-baseline lg:gap-3">
+            <h1 className="truncate font-display text-[15px] sm:text-[18px] lg:text-[22px] font-semibold leading-tight text-cream">
               Welcome home, {state.name}!
             </h1>
-            <p className="flex items-center gap-1.5 text-[11px] font-bold text-gold truncate">
-              <SparkleIcon className="h-3 w-3 shrink-0" />
+            <p className="flex items-center gap-1.5 text-[11px] sm:text-xs lg:text-sm font-bold text-gold truncate">
+              <SparkleIcon className="h-3 w-3 lg:h-4 lg:w-4 shrink-0" />
               <span className="truncate">{compactCountdownText}</span>
             </p>
           </div>
         </button>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1.5 lg:gap-2.5 shrink-0">
           {readyDoorCount > 0 && (
             <Link
               to="/advent"
-              className="rounded-full border-2 border-cocoa bg-cranberry px-2 py-1 text-[11px] font-bold text-white shadow-[0_1.5px_0_#4A2F27]"
+              className="rounded-full border-2 border-cocoa bg-cranberry px-2.5 py-1 text-[11px] lg:text-xs font-bold text-white shadow-[0_1.5px_0_#4A2F27]"
             >
-              {readyDoorCount} ready
+              {readyDoorCount} {readyDoorCount === 1 ? 'door' : 'doors'} ready
             </Link>
           )}
 
@@ -103,7 +103,7 @@ export function HomePage() {
             type="button"
             onClick={() => setShowStatusModal(true)}
             aria-label={`Christmas light streak: ${streakSummary.bulbsLitCount} of ${STREAK_REWARD_TARGET} bulbs lit. Tap to open details.`}
-            className="relative flex items-center gap-1.5 rounded-full border-2 border-cocoa bg-cream px-2 py-1 text-cocoa shadow-[0_1.5px_0_#4A2F27] cursor-pointer"
+            className="relative flex items-center gap-1.5 lg:gap-2 rounded-full border-2 border-cocoa bg-cream px-2 lg:px-3 py-1 lg:py-1.5 text-cocoa shadow-[0_1.5px_0_#4A2F27] cursor-pointer"
           >
             {needsStreakAttention && (
               <span
@@ -117,7 +117,7 @@ export function HomePage() {
             <svg
               viewBox="0 0 88 18"
               fill="none"
-              className="h-4 w-[72px] sm:w-[82px]"
+              className="h-4 w-[72px] sm:w-[86px] lg:h-5 lg:w-[104px]"
               aria-hidden="true"
             >
               <path
@@ -143,8 +143,9 @@ export function HomePage() {
                 );
               })}
             </svg>
-            <span className="text-[11px] font-bold text-pine leading-none">
+            <span className="text-[11px] lg:text-xs font-bold text-pine leading-none">
               {streakSummary.bulbsLitCount}/{STREAK_REWARD_TARGET}
+              <span className="hidden lg:inline"> lights</span>
             </span>
           </button>
         </div>

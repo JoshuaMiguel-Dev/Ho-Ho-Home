@@ -16,6 +16,8 @@ const COAT_OPTIONS: ReadonlyArray<{ id: CatCoatId; label: string; swatch: string
   { id: 'ginger', label: 'Ginger', swatch: '#E8A55C' },
   { id: 'tuxedo', label: 'Tuxedo', swatch: '#5A4138' },
   { id: 'snow', label: 'Snow', swatch: '#FFFFFF' },
+  { id: 'calico', label: 'Calico', swatch: '#E8A55C' },
+  { id: 'silver-tabby', label: 'Silver Mist', swatch: '#C6D4DF' },
 ];
 
 const HAT_OPTIONS: ReadonlyArray<{ id: CatHatId; label: string }> = [
@@ -23,6 +25,8 @@ const HAT_OPTIONS: ReadonlyArray<{ id: CatHatId; label: string }> = [
   { id: 'reindeer-beanie', label: 'Pine Beanie' },
   { id: 'gold-crown', label: 'Star Crown' },
   { id: 'cozy-scarf', label: 'Festive Bow' },
+  { id: 'elf-cap', label: 'Elf Cap' },
+  { id: 'chef-toque', label: 'Baker Hat' },
   { id: 'none', label: 'No Hat' },
 ];
 
@@ -35,6 +39,8 @@ const OUTFIT_OPTIONS: ReadonlyArray<{
   { id: 'cranberry-scarf', label: 'Red Scarf' },
   { id: 'pine-sweater', label: 'Pine Sweater' },
   { id: 'bell-collar', label: 'Bell Collar' },
+  { id: 'winter-cape', label: 'Winter Cape' },
+  { id: 'baker-apron', label: 'Baker Apron' },
   { id: 'starlight-wings', label: 'Starlight Wings', rewardOnly: true },
 ];
 

@@ -97,7 +97,7 @@ function DraggableTrayItem({
       aria-pressed={isSelected}
       aria-label={`${name}. Hold and drag onto the scene or tap to choose a spot.`}
       className={[
-        'touch-pan-y relative flex min-h-[68px] w-full flex-col items-center justify-center gap-0.5 rounded-xl border-2 border-cocoa px-1 py-1.5 text-center transition-transform cursor-grab active:cursor-grabbing',
+        'touch-pan-y relative flex min-h-[68px] lg:min-h-[84px] w-full flex-col items-center justify-center gap-0.5 lg:gap-1 rounded-xl border-2 border-cocoa px-1 py-1.5 lg:p-2 text-center transition-transform cursor-grab active:cursor-grabbing',
         isSelected
           ? 'bg-gold text-cocoa shadow-[0_2px_0_#4A2F27] -translate-y-0.5'
           : 'bg-cream text-cocoa shadow-[0_2px_0_#4A2F27] hover:bg-snow/70',
@@ -109,7 +109,7 @@ function DraggableTrayItem({
           {badge}
         </span>
       )}
-      <PlaceableArt id={id} className="h-9 w-9 sm:h-10 sm:w-10 pointer-events-none" />
+      <PlaceableArt id={id} className="h-9 w-9 sm:h-10 sm:w-10 lg:h-11 lg:w-11 pointer-events-none" />
       <span className="w-full truncate text-[10px] sm:text-[11px] font-bold leading-tight">
         {name}
       </span>
@@ -495,18 +495,18 @@ export function CozyRoomBoard() {
       onDragEnd={handleDragEnd}
       onDragCancel={() => setActiveDragId(null)}
     >
-      <div className="flex flex-1 min-h-0 flex-col gap-1.5 overflow-hidden">
+      <div className="flex flex-1 min-h-0 flex-col gap-1.5 overflow-hidden lg:grid lg:grid-cols-[minmax(0,1.45fr)_minmax(340px,1fr)] lg:gap-4 lg:items-stretch">
         <p className="sr-only" aria-live="polite">
           {announcement}
         </p>
 
-        {/* Pinned Upper Stage: Compact Room Switcher + Fixed Live Room Canvas */}
-        <div className="shrink-0 flex flex-col gap-1.5">
+        {/* Left/Upper Pinned Stage: Compact Room Switcher + Fixed Live Room Canvas */}
+        <div className="shrink-0 flex flex-col gap-1.5 lg:gap-2.5 lg:min-h-0 lg:h-full">
           {/* Room & Garden Switcher */}
           <div
             role="tablist"
             aria-label="Choose room or garden"
-            className="grid grid-cols-4 gap-1"
+            className="shrink-0 grid grid-cols-4 gap-1 lg:gap-2"
           >
             {ROOMS.map((room) => {
               const active = state.activeRoom === room.id;
@@ -522,7 +522,7 @@ export function CozyRoomBoard() {
                     setActiveRoom(room.id);
                   }}
                   className={[
-                    'min-h-[34px] rounded-xl border-2 border-cocoa shadow-[0_2px_0_#4A2F27] flex items-center justify-center gap-1 px-1 py-0.5 text-[11px] sm:text-xs font-bold transition-colors cursor-pointer',
+                    'min-h-[34px] lg:min-h-[42px] rounded-xl border-2 border-cocoa shadow-[0_2px_0_#4A2F27] flex items-center justify-center gap-1 lg:gap-1.5 px-1 lg:px-2 py-0.5 text-[11px] sm:text-xs lg:text-sm font-bold transition-colors cursor-pointer',
                     active
                       ? 'bg-pine text-cream'
                       : 'bg-cream text-cocoa hover:bg-snow',
@@ -532,7 +532,7 @@ export function CozyRoomBoard() {
                   {count > 0 && (
                     <span
                       className={[
-                        'rounded-full px-1 text-[9px] leading-tight',
+                        'rounded-full px-1 lg:px-1.5 text-[9px] lg:text-[11px] leading-tight',
                         active ? 'bg-gold text-cocoa' : 'bg-snow text-pine',
                       ].join(' ')}
                     >
@@ -545,20 +545,20 @@ export function CozyRoomBoard() {
           </div>
 
           {/* Active Room / Garden SVG + roomy 8x6 snapping grid + roaming cat */}
-          <div className="diorama-card relative overflow-hidden bg-cream">
+          <div className="diorama-card relative overflow-hidden bg-cream lg:flex lg:flex-1 lg:min-h-0 lg:flex-col">
             {/* Pinned Room Header / Strict Fixed-Height Zero-Shift Selection Helper */}
             {selectedId && selectedName ? (
-              <div className="h-8 flex items-center justify-between gap-2 border-b-2 border-cocoa bg-pine px-2.5 text-xs text-cream">
+              <div className="shrink-0 h-8 lg:h-10 flex items-center justify-between gap-2 border-b-2 border-cocoa bg-pine px-2.5 lg:px-3.5 text-xs lg:text-sm text-cream">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <PlaceableArt
                     id={selectedId}
-                    className="h-5 w-5 shrink-0 rounded bg-cream p-0.5"
+                    className="h-5 w-5 lg:h-6 lg:w-6 shrink-0 rounded bg-cream p-0.5"
                   />
                   <span className="truncate font-bold text-gold">
                     Tap a spot for {selectedName}
                   </span>
                 </div>
-                <div className="flex items-center gap-1 shrink-0">
+                <div className="flex items-center gap-1.5 shrink-0">
                   {selectedIsPlaced && (
                     <button
                       type="button"
@@ -567,7 +567,7 @@ export function CozyRoomBoard() {
                         setSelectedId(null);
                         setAnnouncement(`${selectedName} returned to tray.`);
                       }}
-                      className="rounded-full border border-cocoa bg-cranberry px-2 py-0.5 text-[10px] font-bold leading-none text-white cursor-pointer"
+                      className="rounded-full border border-cocoa bg-cranberry px-2.5 py-0.5 text-[10px] lg:text-xs font-bold leading-none text-white cursor-pointer"
                     >
                       Pack
                     </button>
@@ -575,14 +575,14 @@ export function CozyRoomBoard() {
                   <button
                     type="button"
                     onClick={() => setSelectedId(null)}
-                    className="rounded-full border border-cocoa bg-cream px-2 py-0.5 text-[10px] font-bold leading-none text-cocoa cursor-pointer"
+                    className="rounded-full border border-cocoa bg-cream px-2.5 py-0.5 text-[10px] lg:text-xs font-bold leading-none text-cocoa cursor-pointer"
                   >
                     Done
                   </button>
                 </div>
               </div>
             ) : (
-              <div className="h-8 flex items-center justify-between border-b-2 border-cocoa bg-snow/80 px-2.5 text-[11px] sm:text-xs font-bold text-pine">
+              <div className="shrink-0 h-8 lg:h-10 flex items-center justify-between border-b-2 border-cocoa bg-snow/80 px-2.5 lg:px-4 text-[11px] sm:text-xs lg:text-sm font-bold text-pine">
                 <span>{activeRoomMeta.title}</span>
                 <span className="text-cocoa/80">
                   {activePlacements.length}/48 spots
@@ -590,8 +590,8 @@ export function CozyRoomBoard() {
               </div>
             )}
 
-            <div className="w-full bg-cream/75 flex items-center justify-center">
-              <div className="relative aspect-[4/3] w-full max-w-[min(100%,calc(30dvh*4/3))] sm:max-w-[min(100%,calc(39dvh*4/3))]">
+            <div className="w-full bg-cream/75 flex items-center justify-center lg:flex-1 lg:min-h-0 lg:p-2">
+              <div className="relative aspect-[4/3] w-full max-w-[min(100%,calc(30dvh*4/3))] sm:max-w-[min(100%,calc(36dvh*4/3))] lg:max-w-[min(100%,calc(62dvh*4/3))]">
                 <RoomSceneSvg room={state.activeRoom} cosmetics={state.cosmetics} />
 
                 <div
@@ -704,17 +704,17 @@ export function CozyRoomBoard() {
 
           {/* Scrollable Dock Content */}
           {dockTab === 'furniture' && (
-            <div className="studio-scroll flex-1 min-h-0 overflow-y-auto overscroll-contain p-2">
+            <div className="studio-scroll flex-1 min-h-0 overflow-y-auto overscroll-contain p-2 lg:p-3">
               {trayFurnitureItems.length === 0 ? (
                 <p className="rounded-xl border-2 border-dashed border-cocoa/40 bg-cream/85 px-3 py-2.5 text-xs sm:text-sm text-cocoa">
                   Every piece is placed in {activeRoomMeta.label}! Drag an item here or tap it to pack it away.
                 </p>
               ) : (
                 <>
-                  <p className="mb-1.5 text-[11px] font-medium text-cocoa/80 truncate">
-                    Tap an item, then tap a spot above (or hold &amp; drag).
+                  <p className="mb-1.5 lg:mb-2.5 text-[11px] lg:text-xs font-medium text-cocoa/80 truncate">
+                    Tap an item, then tap a spot in {activeRoomMeta.label} (or drag).
                   </p>
-                  <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5">
+                  <div className="grid grid-cols-4 sm:grid-cols-5 lg:grid-cols-3 xl:grid-cols-4 gap-1.5 lg:gap-2">
                     {trayFurnitureItems.map((item) => (
                       <DraggableTrayItem
                         key={item.id}
@@ -732,9 +732,9 @@ export function CozyRoomBoard() {
           )}
 
           {dockTab === 'advent' && (
-            <div className="studio-scroll flex-1 min-h-0 overflow-y-auto overscroll-contain p-2.5">
+            <div className="studio-scroll flex-1 min-h-0 overflow-y-auto overscroll-contain p-2 lg:p-3">
               <div className="mb-2 flex items-center justify-between gap-2">
-                <p className="text-[11px] font-medium text-cocoa/80">
+                <p className="text-[11px] lg:text-xs font-medium text-cocoa/80">
                   Unlocked keepsakes &amp; streak rewards
                 </p>
                 <Link
@@ -764,10 +764,10 @@ export function CozyRoomBoard() {
                 <p className="rounded-xl border-2 border-dashed border-cocoa/40 bg-cream/85 px-3 py-3 text-xs sm:text-sm text-cocoa">
                   {isOverTray
                     ? 'Release to pack this item back into your tray.'
-                    : `All unlocked keepsakes are placed in ${activeRoomMeta.label}! Switch rooms above to decorate another scene.`}
+                    : `All unlocked keepsakes are placed in ${activeRoomMeta.label}! Switch rooms to decorate another scene.`}
                 </p>
               ) : (
-                <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
+                <div className="grid grid-cols-4 sm:grid-cols-5 lg:grid-cols-3 xl:grid-cols-4 gap-1.5 lg:gap-2">
                   {trayAdventItems.map((item) => (
                     <DraggableTrayItem
                       key={item.id}

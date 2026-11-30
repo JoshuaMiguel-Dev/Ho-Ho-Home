@@ -11,12 +11,17 @@ const WALL_PALETTE = {
   'pine-tartan': { base: '#E3EFE6', stripe: '#CFE1D4', lower: '#D8E7DC' },
   'snow-stars': { base: '#EBF4FB', stripe: '#DCEBF5', lower: '#E1EEF8' },
   'cocoa-wood': { base: '#F2E2CE', stripe: '#E4CEB2', lower: '#E6CFAF' },
+  'cranberry-stripe': { base: '#FCF0EE', stripe: '#F1D0CE', lower: '#F5DFDC' },
+  'gingerbread-check': { base: '#F7E7D0', stripe: '#E7CCA7', lower: '#EDD7BA' },
+  'midnight-gold': { base: '#273E52', stripe: '#E8B04B', lower: '#1F3345' },
 } as const;
 
 const SKY_PALETTE = {
   'twilight-snow': { sky: '#DCEBF5', moon: '#E8B04B', star: '#FFF8EC', hill: '#FFF8EC', aurora: false },
   'starry-night': { sky: '#28455C', moon: '#E8B04B', star: '#FFF8EC', hill: '#DCEBF5', aurora: false },
   'morning-frost': { sky: '#EAF4FA', moon: '#E8B04B', star: '#B3262E', hill: '#FFF8EC', aurora: false },
+  'cozy-sunrise': { sky: '#F6D8B8', moon: '#FFF8EC', star: '#E8B04B', hill: '#FFF8EC', aurora: false },
+  'berry-sunset': { sky: '#E8B7B2', moon: '#FFF8EC', star: '#E8B04B', hill: '#F7ECE6', aurora: false },
   'aurora-glow': { sky: '#183834', moon: '#E8B04B', star: '#E8B04B', hill: '#DCEBF5', aurora: true },
 } as const;
 
@@ -25,16 +30,30 @@ function WallBackdrop({ wallpaper }: { wallpaper: RoomCosmetics['wallpaper'] }) 
   return (
     <>
       <rect x="0" y="0" width="700" height="365" fill={colors.base} />
-      {wallpaper === 'snow-stars' ? (
-        <g fill={colors.stripe}>
-          <circle cx="70" cy="70" r="6" />
-          <circle cx="205" cy="95" r="5" />
-          <circle cx="345" cy="65" r="6" />
-          <circle cx="495" cy="92" r="5" />
-          <circle cx="635" cy="72" r="6" />
-          <circle cx="135" cy="185" r="5" />
-          <circle cx="430" cy="170" r="5" />
-          <circle cx="620" cy="195" r="6" />
+      {wallpaper === 'snow-stars' || wallpaper === 'midnight-gold' ? (
+        <g fill={colors.stripe} opacity={wallpaper === 'midnight-gold' ? 0.85 : 1}>
+          <circle cx="70" cy="70" r="5.5" />
+          <circle cx="205" cy="95" r="4.5" />
+          <circle cx="345" cy="65" r="5.5" />
+          <circle cx="495" cy="92" r="4.5" />
+          <circle cx="635" cy="72" r="5.5" />
+          <circle cx="135" cy="185" r="4.5" />
+          <circle cx="430" cy="170" r="4.5" />
+          <circle cx="620" cy="195" r="5.5" />
+        </g>
+      ) : wallpaper === 'gingerbread-check' ? (
+        <g opacity="0.45" fill={colors.stripe}>
+          <rect x="0" y="0" width="700" height="24" />
+          <rect x="0" y="72" width="700" height="24" />
+          <rect x="0" y="144" width="700" height="24" />
+          <rect x="0" y="216" width="700" height="24" />
+          <rect x="40" y="0" width="24" height="300" />
+          <rect x="140" y="0" width="24" height="300" />
+          <rect x="240" y="0" width="24" height="300" />
+          <rect x="340" y="0" width="24" height="300" />
+          <rect x="440" y="0" width="24" height="300" />
+          <rect x="540" y="0" width="24" height="300" />
+          <rect x="640" y="0" width="24" height="300" />
         </g>
       ) : (
         <g opacity="0.48">
@@ -88,7 +107,12 @@ function TreeVisual({
   scale?: number;
   treeStyle: RoomCosmetics['treeStyle'];
 }) {
-  const leafFill = treeStyle === 'snow-frosted' ? '#2A5E49' : '#1F4D3A';
+  const leafFill =
+    treeStyle === 'frosted-mint'
+      ? '#4D8A73'
+      : treeStyle === 'snow-frosted'
+        ? '#2A5E49'
+        : '#1F4D3A';
   return (
     <g transform={`translate(${cx}, ${baseY}) scale(${scale})`}>
       <rect x="-14" y="-32" width="28" height="32" rx="4" fill="#8C5A3C" stroke="#4A2F27" strokeWidth="4" />
@@ -114,6 +138,26 @@ function TreeVisual({
           <circle cx="-44" cy="-54" r="6" fill="#E8B04B" />
           <circle cx="0" cy="-64" r="5.5" fill="#FFF8EC" />
           <circle cx="44" cy="-50" r="6" fill="#E8B04B" />
+        </>
+      ) : treeStyle === 'berry-ribbon' ? (
+        <>
+          <path d="M-36 -184 Q 0 -170 38 -188" stroke="#B3262E" strokeWidth="7" strokeLinecap="round" fill="none" />
+          <path d="M-54 -116 Q 0 -98 56 -122" stroke="#B3262E" strokeWidth="7.5" strokeLinecap="round" fill="none" />
+          <path d="M-68 -44 Q 0 -24 70 -50" stroke="#B3262E" strokeWidth="8" strokeLinecap="round" fill="none" />
+          <circle cx="-22" cy="-178" r="4.5" fill="#E8B04B" />
+          <circle cx="20" cy="-182" r="4.5" fill="#E8B04B" />
+          <circle cx="0" cy="-106" r="5" fill="#E8B04B" />
+          <circle cx="-36" cy="-42" r="5" fill="#E8B04B" />
+          <circle cx="36" cy="-44" r="5" fill="#E8B04B" />
+        </>
+      ) : treeStyle === 'frosted-mint' ? (
+        <>
+          <path d="M-42 -176 Q 0 -164 42 -176" stroke="#FFF8EC" strokeWidth="6.5" strokeLinecap="round" />
+          <path d="M-58 -106 Q 0 -92 58 -106" stroke="#FFF8EC" strokeWidth="6.5" strokeLinecap="round" />
+          <path d="M-72 -28 Q 0 -14 72 -28" stroke="#FFF8EC" strokeWidth="6.5" strokeLinecap="round" />
+          <circle cx="-18" cy="-130" r="5" fill="#E8B04B" />
+          <circle cx="24" cy="-60" r="5.5" fill="#B3262E" />
+          <circle cx="-28" cy="-54" r="5.5" fill="#E8B04B" />
         </>
       ) : (
         <>

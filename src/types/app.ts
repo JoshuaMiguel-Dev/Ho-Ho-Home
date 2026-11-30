@@ -10,6 +10,9 @@ export const WALLPAPER_IDS = [
   'pine-tartan',
   'snow-stars',
   'cocoa-wood',
+  'cranberry-stripe',
+  'gingerbread-check',
+  'midnight-gold',
 ] as const;
 export type WallpaperId = (typeof WALLPAPER_IDS)[number];
 
@@ -17,6 +20,8 @@ export const TREE_STYLE_IDS = [
   'classic-pine',
   'snow-frosted',
   'golden-glow',
+  'berry-ribbon',
+  'frosted-mint',
 ] as const;
 export type TreeStyleId = (typeof TREE_STYLE_IDS)[number];
 
@@ -24,6 +29,8 @@ export const SKY_MOOD_IDS = [
   'twilight-snow',
   'starry-night',
   'morning-frost',
+  'cozy-sunrise',
+  'berry-sunset',
   'aurora-glow',
 ] as const;
 export type SkyMoodId = (typeof SKY_MOOD_IDS)[number];
@@ -33,6 +40,8 @@ export const CAT_HAT_IDS = [
   'reindeer-beanie',
   'gold-crown',
   'cozy-scarf',
+  'elf-cap',
+  'chef-toque',
   'none',
 ] as const;
 export type CatHatId = (typeof CAT_HAT_IDS)[number];
@@ -42,6 +51,8 @@ export const CAT_COAT_IDS = [
   'ginger',
   'tuxedo',
   'snow',
+  'calico',
+  'silver-tabby',
 ] as const;
 export type CatCoatId = (typeof CAT_COAT_IDS)[number];
 
@@ -50,6 +61,8 @@ export const CAT_OUTFIT_IDS = [
   'cranberry-scarf',
   'pine-sweater',
   'bell-collar',
+  'winter-cape',
+  'baker-apron',
   'starlight-wings',
 ] as const;
 export type CatOutfitId = (typeof CAT_OUTFIT_IDS)[number];
@@ -93,12 +106,20 @@ export type DecorationId = (typeof DECORATION_IDS)[number];
 
 export const FURNITURE_IDS = [
   'armchair',
+  'plush-sofa',
   'bookshelf',
   'coffee-table',
+  'cocoa-bar',
   'floor-lamp',
+  'vintage-radio',
+  'gift-stack',
+  'cuckoo-clock',
   'cat-bed',
   'rocking-chair',
   'garden-bench',
+  'snow-arch',
+  'garden-snowman',
+  'wooden-sled',
   'lamp-post',
   'birdhouse',
   'mailbox',

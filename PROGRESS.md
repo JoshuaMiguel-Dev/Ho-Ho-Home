@@ -10,7 +10,7 @@
   - Daily living/motivation notes with waiting notification pop-up + 7-bulb Christmas Light Streak unlocking the Starlight Bundle (Aurora Globe, Aurora Sky, Starlight Cat Wings).
 
 ## Current Task
-- Mobile fixed-viewport Home Studio refactor (pinned room + unified 4-tab scrollable dock + pinned Cat preview) verified on localhost, ready for user confirmation before Vercel push.
+- Added header Letterbox button + 8 new furniture items (20 total) + expanded cosmetics + responsive PC 2-column & mobile fixed studios. Ready for local review before Vercel push.
 
 ## Decisions
 - `STORAGE_VERSION = 3` automatically migrates both `v1` and `v2` saves/backups cleanly.

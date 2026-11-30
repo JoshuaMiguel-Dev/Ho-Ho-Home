@@ -184,6 +184,39 @@ export function AppLogoSvg({
           <circle cx="60" cy="52" r="4.5" fill="#E8B04B" stroke="#4A2F27" strokeWidth="3" />
         </>
       )}
+
+      {catHat === 'elf-cap' && (
+        <>
+          <path
+            d="M38 56 C44 34 74 30 88 44 C78 52 72 54 78 56 Z"
+            fill="#1F4D3A"
+            stroke="#4A2F27"
+            strokeWidth="4"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M36 56 L44 48 L52 56 L60 48 L68 56 L76 48 L84 56 Z"
+            fill="#B3262E"
+            stroke="#4A2F27"
+            strokeWidth="3.2"
+            strokeLinejoin="round"
+          />
+          <circle cx="88" cy="44" r="5.5" fill="#E8B04B" stroke="#4A2F27" strokeWidth="3.2" />
+        </>
+      )}
+
+      {catHat === 'chef-toque' && (
+        <>
+          <path
+            d="M40 52 C34 38 46 30 53 35 C56 26 68 26 70 35 C78 30 88 38 80 52 Z"
+            fill="#FFF8EC"
+            stroke="#4A2F27"
+            strokeWidth="3.8"
+            strokeLinejoin="round"
+          />
+          <rect x="41" y="48" width="38" height="9" rx="3" fill="#FFF8EC" stroke="#4A2F27" strokeWidth="3.5" />
+        </>
+      )}
     </svg>
   );
 }

@@ -185,6 +185,165 @@ function renderFurniturePaths(id: FurnitureId): ReactNode {
           <path d="M24 32 Q 40 26 57 33" stroke="#DCEBF5" strokeWidth="5" strokeLinecap="round" fill="none" />
         </>
       );
+
+    case 'plush-sofa':
+      return (
+        <>
+          <ellipse cx="40" cy="72" rx="34" ry="4.5" fill={STROKE} opacity="0.16" />
+          <rect x="13" y="61" width="7" height="9" rx="2.5" fill="#8C5A3C" stroke={STROKE} strokeWidth="2.8" />
+          <rect x="60" y="61" width="7" height="9" rx="2.5" fill="#8C5A3C" stroke={STROKE} strokeWidth="2.8" />
+          <rect x="12" y="21" width="56" height="30" rx="13" fill="#1F4D3A" stroke={STROKE} strokeWidth="3.5" />
+          <circle cx="28" cy="34" r="2.6" fill="#E8B04B" />
+          <circle cx="52" cy="34" r="2.6" fill="#E8B04B" />
+          <rect x="14" y="45" width="52" height="17" rx="7" fill="#2A5E49" stroke={STROKE} strokeWidth="3.2" />
+          <rect x="6" y="36" width="12" height="27" rx="6" fill="#1F4D3A" stroke={STROKE} strokeWidth="3.2" />
+          <rect x="62" y="36" width="12" height="27" rx="6" fill="#1F4D3A" stroke={STROKE} strokeWidth="3.2" />
+          <rect x="44" y="34" width="16" height="14" rx="5" fill="#B3262E" stroke={STROKE} strokeWidth="2.6" />
+          <circle cx="52" cy="41" r="2.4" fill="#FFF8EC" />
+        </>
+      );
+
+    case 'cocoa-bar':
+      return (
+        <>
+          <ellipse cx="40" cy="72" rx="31" ry="4.5" fill={STROKE} opacity="0.16" />
+          <rect x="12" y="34" width="56" height="34" rx="6" fill="#8C5A3C" stroke={STROKE} strokeWidth="3.5" />
+          <rect x="8" y="30" width="64" height="9" rx="4" fill="#C68955" stroke={STROKE} strokeWidth="3.2" />
+          <line x1="40" y1="39" x2="40" y2="68" stroke={STROKE} strokeWidth="3" />
+          <circle cx="33" cy="52" r="2.5" fill="#E8B04B" />
+          <circle cx="47" cy="52" r="2.5" fill="#E8B04B" />
+          {/* Cookie jar & steaming cocoa mug on top */}
+          <rect x="17" y="14" width="16" height="16" rx="4" fill="#DCEBF5" stroke={STROKE} strokeWidth="2.6" />
+          <rect x="19" y="10" width="12" height="5" rx="2" fill="#B3262E" stroke={STROKE} strokeWidth="2.2" />
+          <circle cx="25" cy="23" r="3.5" fill="#C68955" />
+          <rect x="45" y="17" width="15" height="13" rx="3.5" fill="#B3262E" stroke={STROKE} strokeWidth="2.6" />
+          <path d="M60 20 C65 20 65 27 60 27" stroke={STROKE} strokeWidth="2.5" fill="none" />
+          <path d="M50 13 Q 52 9 50 6 M56 13 Q 58 9 56 6" stroke="#FFF8EC" strokeWidth="2.5" strokeLinecap="round" />
+        </>
+      );
+
+    case 'vintage-radio':
+      return (
+        <>
+          <ellipse cx="40" cy="72" rx="28" ry="4.5" fill={STROKE} opacity="0.16" />
+          <path d="M26 26 C26 16 54 16 54 26" stroke={STROKE} strokeWidth="3.8" strokeLinecap="round" fill="none" />
+          <rect x="12" y="26" width="56" height="42" rx="10" fill="#B3262E" stroke={STROKE} strokeWidth="3.5" />
+          <rect x="18" y="34" width="26" height="24" rx="5" fill="#FFF8EC" stroke={STROKE} strokeWidth="2.6" />
+          <line x1="22" y1="41" x2="40" y2="41" stroke={STROKE} strokeWidth="2.4" strokeLinecap="round" />
+          <line x1="22" y1="47" x2="40" y2="47" stroke={STROKE} strokeWidth="2.4" strokeLinecap="round" />
+          <line x1="22" y1="53" x2="40" y2="53" stroke={STROKE} strokeWidth="2.4" strokeLinecap="round" />
+          <rect x="48" y="34" width="14" height="10" rx="3" fill="#E8B04B" stroke={STROKE} strokeWidth="2.4" />
+          <circle cx="52" cy="53" r="4" fill="#FFF8EC" stroke={STROKE} strokeWidth="2.2" />
+          <circle cx="60" cy="53" r="3" fill="#1F4D3A" stroke={STROKE} strokeWidth="2" />
+        </>
+      );
+
+    case 'gift-stack':
+      return (
+        <>
+          <ellipse cx="40" cy="72" rx="31" ry="4.5" fill={STROKE} opacity="0.16" />
+          {/* Bottom large green box */}
+          <rect x="13" y="45" width="38" height="25" rx="5" fill="#1F4D3A" stroke={STROKE} strokeWidth="3.2" />
+          <rect x="29" y="45" width="6" height="25" fill="#E8B04B" />
+          <rect x="13" y="55" width="38" height="5" fill="#E8B04B" />
+          {/* Side cranberry box */}
+          <rect x="46" y="50" width="22" height="20" rx="4" fill="#B3262E" stroke={STROKE} strokeWidth="3.2" />
+          <rect x="55" y="50" width="4.5" height="20" fill="#FFF8EC" />
+          {/* Top snow-blue gift with bow */}
+          <rect x="21" y="23" width="28" height="22" rx="5" fill="#DCEBF5" stroke={STROKE} strokeWidth="3.2" />
+          <rect x="33" y="23" width="5" height="22" fill="#B3262E" />
+          <ellipse cx="30" cy="19" rx="6" ry="4" fill="#B3262E" stroke={STROKE} strokeWidth="2.5" />
+          <ellipse cx="40" cy="19" rx="6" ry="4" fill="#B3262E" stroke={STROKE} strokeWidth="2.5" />
+          <circle cx="35" cy="19" r="3" fill="#E8B04B" stroke={STROKE} strokeWidth="2" />
+        </>
+      );
+
+    case 'cuckoo-clock':
+      return (
+        <>
+          {/* Pendulum & chains */}
+          <line x1="33" y1="53" x2="33" y2="68" stroke={STROKE} strokeWidth="2.6" strokeLinecap="round" />
+          <line x1="47" y1="53" x2="47" y2="66" stroke={STROKE} strokeWidth="2.6" strokeLinecap="round" />
+          <circle cx="33" cy="70" r="4.5" fill="#E8B04B" stroke={STROKE} strokeWidth="2.4" />
+          <path d="M44 65 H50 L47 73 Z" fill="#1F4D3A" stroke={STROKE} strokeWidth="2.2" />
+          {/* Chalet house clock */}
+          <rect x="21" y="24" width="38" height="31" rx="6" fill="#8C5A3C" stroke={STROKE} strokeWidth="3.5" />
+          <path d="M13 27 L40 8 L67 27 Z" fill="#B3262E" stroke={STROKE} strokeWidth="3.5" strokeLinejoin="round" />
+          <path d="M18 24 L40 10 L62 24" stroke="#DCEBF5" strokeWidth="4" strokeLinecap="round" fill="none" />
+          <circle cx="40" cy="40" r="11" fill="#FFF8EC" stroke={STROKE} strokeWidth="2.8" />
+          <path d="M40 33 V40 H45" stroke={STROKE} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="36" y="18" width="8" height="7" rx="3" fill="#E8B04B" stroke={STROKE} strokeWidth="2.2" />
+        </>
+      );
+
+    case 'snow-arch':
+      return (
+        <>
+          <ellipse cx="40" cy="72" rx="33" ry="4.5" fill={STROKE} opacity="0.16" />
+          <path
+            d="M16 70 V34 C16 14 64 14 64 34 V70"
+            stroke="#1F4D3A"
+            strokeWidth="13"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <path
+            d="M16 70 V34 C16 14 64 14 64 34 V70"
+            stroke={STROKE}
+            strokeWidth="3.2"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <path d="M22 22 Q 40 12 58 22" stroke="#DCEBF5" strokeWidth="5.5" strokeLinecap="round" fill="none" />
+          <ellipse cx="34" cy="18" rx="6.5" ry="4" fill="#B3262E" stroke={STROKE} strokeWidth="2.4" />
+          <ellipse cx="46" cy="18" rx="6.5" ry="4" fill="#B3262E" stroke={STROKE} strokeWidth="2.4" />
+          <circle cx="40" cy="18" r="3.5" fill="#E8B04B" stroke={STROKE} strokeWidth="2" />
+          <circle cx="17" cy="44" r="3" fill="#E8B04B" />
+          <circle cx="63" cy="44" r="3" fill="#E8B04B" />
+        </>
+      );
+
+    case 'garden-snowman':
+      return (
+        <>
+          <ellipse cx="40" cy="72" rx="24" ry="4.5" fill={STROKE} opacity="0.16" />
+          <circle cx="40" cy="54" r="17" fill="#FFF8EC" stroke={STROKE} strokeWidth="3.5" />
+          <circle cx="40" cy="30" r="12" fill="#FFF8EC" stroke={STROKE} strokeWidth="3.5" />
+          {/* Pine scarf */}
+          <rect x="29" y="38" width="22" height="6.5" rx="3" fill="#1F4D3A" stroke={STROKE} strokeWidth="2.4" />
+          <rect x="44" y="42" width="6" height="12" rx="2.5" fill="#1F4D3A" stroke={STROKE} strokeWidth="2.4" />
+          {/* Top hat */}
+          <rect x="29" y="17" width="22" height="4.5" rx="2" fill={STROKE} />
+          <rect x="33" y="8" width="14" height="10" rx="2.5" fill="#B3262E" stroke={STROKE} strokeWidth="2.6" />
+          {/* Face & buttons */}
+          <circle cx="36" cy="28" r="2" fill={STROKE} />
+          <circle cx="44" cy="28" r="2" fill={STROKE} />
+          <path d="M40 31 L48 33 L40 35 Z" fill="#E8A55C" stroke={STROKE} strokeWidth="1.6" strokeLinejoin="round" />
+          <circle cx="40" cy="51" r="2.2" fill={STROKE} />
+          <circle cx="40" cy="59" r="2.2" fill={STROKE} />
+          {/* Twig arms */}
+          <path d="M24 49 L12 42 M56 49 L68 42" stroke="#8C5A3C" strokeWidth="3.2" strokeLinecap="round" />
+        </>
+      );
+
+    case 'wooden-sled':
+      return (
+        <>
+          <ellipse cx="40" cy="72" rx="33" ry="4.5" fill={STROKE} opacity="0.16" />
+          {/* Golden runners */}
+          <path d="M12 68 H62 C70 68 72 56 64 54" stroke="#E8B04B" strokeWidth="4.5" strokeLinecap="round" fill="none" />
+          <path d="M12 68 H62 C70 68 72 56 64 54" stroke={STROKE} strokeWidth="2.2" strokeLinecap="round" fill="none" />
+          <line x1="22" y1="53" x2="22" y2="66" stroke={STROKE} strokeWidth="3.5" />
+          <line x1="52" y1="53" x2="52" y2="66" stroke={STROKE} strokeWidth="3.5" />
+          {/* Wooden deck */}
+          <rect x="11" y="42" width="54" height="12" rx="5" fill="#8C5A3C" stroke={STROKE} strokeWidth="3.5" />
+          <line x1="15" y1="48" x2="61" y2="48" stroke="#EBD7BC" strokeWidth="2.4" strokeLinecap="round" />
+          {/* Festive ribbon bow */}
+          <ellipse cx="32" cy="37" rx="6" ry="4" fill="#B3262E" stroke={STROKE} strokeWidth="2.4" />
+          <ellipse cx="42" cy="37" rx="6" ry="4" fill="#B3262E" stroke={STROKE} strokeWidth="2.4" />
+          <circle cx="37" cy="37" r="3" fill="#E8B04B" stroke={STROKE} strokeWidth="2" />
+        </>
+      );
   }
 }
 
