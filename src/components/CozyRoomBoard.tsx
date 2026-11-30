@@ -495,13 +495,13 @@ export function CozyRoomBoard() {
       onDragEnd={handleDragEnd}
       onDragCancel={() => setActiveDragId(null)}
     >
-      <div className="flex flex-1 min-h-0 flex-col gap-1.5 overflow-hidden lg:grid lg:grid-cols-[minmax(0,1.45fr)_minmax(340px,1fr)] lg:gap-4 lg:items-stretch">
+      <div className="flex flex-1 min-h-0 flex-col gap-1.5 overflow-hidden lg:grid lg:grid-cols-[minmax(0,1.28fr)_minmax(360px,1fr)] lg:gap-4 lg:items-stretch">
         <p className="sr-only" aria-live="polite">
           {announcement}
         </p>
 
-        {/* Left/Upper Pinned Stage: Compact Room Switcher + Fixed Live Room Canvas */}
-        <div className="shrink-0 flex flex-col gap-1.5 lg:gap-2.5 lg:min-h-0 lg:h-full">
+        {/* Left/Upper Pinned Stage: Compact Room Switcher + Container-Fitted Live Room */}
+        <div className="shrink-0 flex flex-col gap-1.5 lg:gap-2 lg:min-h-0 lg:h-full">
           {/* Room & Garden Switcher */}
           <div
             role="tablist"
@@ -522,7 +522,7 @@ export function CozyRoomBoard() {
                     setActiveRoom(room.id);
                   }}
                   className={[
-                    'min-h-[34px] lg:min-h-[42px] rounded-xl border-2 border-cocoa shadow-[0_2px_0_#4A2F27] flex items-center justify-center gap-1 lg:gap-1.5 px-1 lg:px-2 py-0.5 text-[11px] sm:text-xs lg:text-sm font-bold transition-colors cursor-pointer',
+                    'min-h-[34px] lg:min-h-[40px] rounded-xl border-2 border-cocoa shadow-[0_2px_0_#4A2F27] flex items-center justify-center gap-1 lg:gap-1.5 px-1 lg:px-2 py-0.5 text-[11px] sm:text-xs lg:text-sm font-bold transition-colors cursor-pointer',
                     active
                       ? 'bg-pine text-cream'
                       : 'bg-cream text-cocoa hover:bg-snow',
@@ -544,54 +544,62 @@ export function CozyRoomBoard() {
             })}
           </div>
 
-          {/* Active Room / Garden SVG + roomy 8x6 snapping grid + roaming cat */}
-          <div className="diorama-card relative overflow-hidden bg-cream lg:flex lg:flex-1 lg:min-h-0 lg:flex-col">
-            {/* Pinned Room Header / Strict Fixed-Height Zero-Shift Selection Helper */}
-            {selectedId && selectedName ? (
-              <div className="shrink-0 h-8 lg:h-10 flex items-center justify-between gap-2 border-b-2 border-cocoa bg-pine px-2.5 lg:px-3.5 text-xs lg:text-sm text-cream">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <PlaceableArt
-                    id={selectedId}
-                    className="h-5 w-5 lg:h-6 lg:w-6 shrink-0 rounded bg-cream p-0.5"
-                  />
-                  <span className="truncate font-bold text-gold">
-                    Tap a spot for {selectedName}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  {selectedIsPlaced && (
+          {/* Container-sized stage so the 7:5 room card always hugs the scene with zero overflow */}
+          <div className="relative h-[36dvh] sm:h-[40dvh] lg:h-auto lg:flex-1 lg:min-h-0 w-full flex items-center justify-center overflow-hidden pb-[3px] [container-type:size]">
+            <div
+              className="diorama-card relative flex flex-col overflow-hidden bg-cream"
+              style={{
+                width: 'min(100cqw, calc((100cqh - 42px) * 7 / 5))',
+                maxWidth: '100%',
+                maxHeight: '100%',
+              }}
+            >
+              {/* Pinned Room Header / Strict Fixed-Height Zero-Shift Selection Helper */}
+              {selectedId && selectedName ? (
+                <div className="shrink-0 h-8 lg:h-9 flex items-center justify-between gap-2 border-b-2 border-cocoa bg-pine px-2.5 lg:px-3 text-xs lg:text-sm text-cream">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <PlaceableArt
+                      id={selectedId}
+                      className="h-5 w-5 lg:h-6 lg:w-6 shrink-0 rounded bg-cream p-0.5"
+                    />
+                    <span className="truncate font-bold text-gold">
+                      Tap a spot for {selectedName}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {selectedIsPlaced && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          removeItem(selectedId);
+                          setSelectedId(null);
+                          setAnnouncement(`${selectedName} returned to tray.`);
+                        }}
+                        className="rounded-full border border-cocoa bg-cranberry px-2.5 py-0.5 text-[10px] lg:text-xs font-bold leading-none text-white cursor-pointer"
+                      >
+                        Pack
+                      </button>
+                    )}
                     <button
                       type="button"
-                      onClick={() => {
-                        removeItem(selectedId);
-                        setSelectedId(null);
-                        setAnnouncement(`${selectedName} returned to tray.`);
-                      }}
-                      className="rounded-full border border-cocoa bg-cranberry px-2.5 py-0.5 text-[10px] lg:text-xs font-bold leading-none text-white cursor-pointer"
+                      onClick={() => setSelectedId(null)}
+                      className="rounded-full border border-cocoa bg-cream px-2.5 py-0.5 text-[10px] lg:text-xs font-bold leading-none text-cocoa cursor-pointer"
                     >
-                      Pack
+                      Done
                     </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => setSelectedId(null)}
-                    className="rounded-full border border-cocoa bg-cream px-2.5 py-0.5 text-[10px] lg:text-xs font-bold leading-none text-cocoa cursor-pointer"
-                  >
-                    Done
-                  </button>
+                  </div>
                 </div>
-              </div>
-            ) : (
-              <div className="shrink-0 h-8 lg:h-10 flex items-center justify-between border-b-2 border-cocoa bg-snow/80 px-2.5 lg:px-4 text-[11px] sm:text-xs lg:text-sm font-bold text-pine">
-                <span>{activeRoomMeta.title}</span>
-                <span className="text-cocoa/80">
-                  {activePlacements.length}/48 spots
-                </span>
-              </div>
-            )}
+              ) : (
+                <div className="shrink-0 h-8 lg:h-9 flex items-center justify-between border-b-2 border-cocoa bg-snow/85 px-2.5 lg:px-3.5 text-[11px] sm:text-xs lg:text-sm font-bold text-pine">
+                  <span className="truncate">{activeRoomMeta.title}</span>
+                  <span className="shrink-0 text-cocoa/80">
+                    {activePlacements.length}/48 spots
+                  </span>
+                </div>
+              )}
 
-            <div className="w-full bg-cream/75 flex items-center justify-center lg:flex-1 lg:min-h-0 lg:p-2">
-              <div className="relative aspect-[4/3] w-full max-w-[min(100%,calc(30dvh*4/3))] sm:max-w-[min(100%,calc(36dvh*4/3))] lg:max-w-[min(100%,calc(62dvh*4/3))]">
+              {/* Exact 7:5 Room Scene + 8x6 Grid + Roaming Cat (edge-to-edge inside card) */}
+              <div className="relative aspect-[7/5] w-full overflow-hidden">
                 <RoomSceneSvg room={state.activeRoom} cosmetics={state.cosmetics} />
 
                 <div
