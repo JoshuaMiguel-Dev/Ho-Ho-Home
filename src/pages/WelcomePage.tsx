@@ -20,7 +20,7 @@ export function WelcomePage() {
   }
 
   return (
-    <div className="min-h-dvh bg-cream px-4 py-8 flex items-center justify-center">
+    <div className="h-dvh overflow-y-auto overscroll-contain bg-cream px-4 py-6 flex items-center justify-center">
       <main className="w-full max-w-md">
         <div className="diorama-card bg-snow p-6 sm:p-8">
           <div className="flex flex-col items-center text-center">

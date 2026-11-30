@@ -68,7 +68,7 @@ function getPlaceableName(id: PlaceableId): string {
   return getDecorationById(id as DecorationId).name;
 }
 
-type TrayTab = 'furniture' | 'advent';
+type DockTab = 'furniture' | 'advent' | 'cat' | 'style';
 
 interface DraggableTrayItemProps {
   id: PlaceableId;
@@ -95,22 +95,22 @@ function DraggableTrayItem({
       {...attributes}
       onClick={() => onSelect(id)}
       aria-pressed={isSelected}
-      aria-label={`${name}. Drag onto the scene or tap to choose a spot.`}
+      aria-label={`${name}. Hold and drag onto the scene or tap to choose a spot.`}
       className={[
-        'touch-none relative flex min-h-[78px] min-w-[78px] flex-col items-center justify-center gap-1 rounded-2xl border-[2.5px] border-cocoa p-2 text-center transition-transform cursor-grab active:cursor-grabbing',
+        'touch-pan-y relative flex min-h-[68px] w-full flex-col items-center justify-center gap-0.5 rounded-xl border-2 border-cocoa px-1 py-1.5 text-center transition-transform cursor-grab active:cursor-grabbing',
         isSelected
-          ? 'bg-gold text-cocoa shadow-[0_3px_0_#4A2F27] -translate-y-0.5'
+          ? 'bg-gold text-cocoa shadow-[0_2px_0_#4A2F27] -translate-y-0.5'
           : 'bg-cream text-cocoa shadow-[0_2px_0_#4A2F27] hover:bg-snow/70',
         isDragging ? 'opacity-35' : 'opacity-100',
       ].join(' ')}
     >
       {badge && (
-        <span className="absolute top-1 right-1 rounded-full bg-pine px-1.5 py-0.2 text-[9px] font-bold text-gold">
+        <span className="absolute top-0.5 right-0.5 rounded-full bg-pine px-1 py-0 text-[8px] font-bold text-gold leading-tight">
           {badge}
         </span>
       )}
-      <PlaceableArt id={id} className="h-11 w-11 pointer-events-none" />
-      <span className="max-w-[74px] truncate text-[11px] font-bold leading-tight">
+      <PlaceableArt id={id} className="h-9 w-9 sm:h-10 sm:w-10 pointer-events-none" />
+      <span className="w-full truncate text-[10px] sm:text-[11px] font-bold leading-tight">
         {name}
       </span>
     </button>
@@ -302,7 +302,7 @@ function RoomGridCell({
 
 export function CozyRoomBoard() {
   const { state, now, setActiveRoom, placeItem, removeItem } = useAppState();
-  const [trayTab, setTrayTab] = useState<TrayTab>(() =>
+  const [dockTab, setDockTab] = useState<DockTab>(() =>
     state.openedDoors.length > 0 ? 'advent' : 'furniture',
   );
   const [activeDragId, setActiveDragId] = useState<PlaceableId | null>(null);
@@ -495,248 +495,297 @@ export function CozyRoomBoard() {
       onDragEnd={handleDragEnd}
       onDragCancel={() => setActiveDragId(null)}
     >
-      <div className="space-y-4">
+      <div className="flex flex-1 min-h-0 flex-col gap-1.5 overflow-hidden">
         <p className="sr-only" aria-live="polite">
           {announcement}
         </p>
 
-        {/* Room & Garden Switcher */}
-        <div
-          role="tablist"
-          aria-label="Choose room or garden"
-          className="grid grid-cols-4 gap-2"
-        >
-          {ROOMS.map((room) => {
-            const active = state.activeRoom === room.id;
-            const count = state.roomLayouts[room.id].length;
-            return (
-              <button
-                key={room.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => {
-                  setSelectedId(null);
-                  setActiveRoom(room.id);
-                }}
-                className={[
-                  'diorama-btn flex flex-col items-center justify-center px-2 py-1.5 text-xs font-bold cursor-pointer',
-                  active
-                    ? 'bg-pine text-cream'
-                    : 'bg-cream text-cocoa hover:bg-snow',
-                ].join(' ')}
-              >
-                <span>{room.label}</span>
-                <span
+        {/* Pinned Upper Stage: Compact Room Switcher + Fixed Live Room Canvas */}
+        <div className="shrink-0 flex flex-col gap-1.5">
+          {/* Room & Garden Switcher */}
+          <div
+            role="tablist"
+            aria-label="Choose room or garden"
+            className="grid grid-cols-4 gap-1"
+          >
+            {ROOMS.map((room) => {
+              const active = state.activeRoom === room.id;
+              const count = state.roomLayouts[room.id].length;
+              return (
+                <button
+                  key={room.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    setSelectedId(null);
+                    setActiveRoom(room.id);
+                  }}
                   className={[
-                    'text-[10px]',
-                    active ? 'text-gold' : 'text-cocoa/70',
+                    'min-h-[34px] rounded-xl border-2 border-cocoa shadow-[0_2px_0_#4A2F27] flex items-center justify-center gap-1 px-1 py-0.5 text-[11px] sm:text-xs font-bold transition-colors cursor-pointer',
+                    active
+                      ? 'bg-pine text-cream'
+                      : 'bg-cream text-cocoa hover:bg-snow',
                   ].join(' ')}
                 >
-                  {count} {count === 1 ? 'item' : 'items'}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+                  <span>{room.label}</span>
+                  {count > 0 && (
+                    <span
+                      className={[
+                        'rounded-full px-1 text-[9px] leading-tight',
+                        active ? 'bg-gold text-cocoa' : 'bg-snow text-pine',
+                      ].join(' ')}
+                    >
+                      {count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
 
-        {/* Selection / keyboard placement helper bar */}
-        {selectedId && selectedName && (
-          <div className="diorama-card bg-pine px-4 py-3 text-cream flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <PlaceableArt
-                id={selectedId}
-                className="h-9 w-9 shrink-0 rounded-lg bg-cream p-0.5"
-              />
-              <div className="text-sm">
-                <p className="font-bold text-gold">Placing {selectedName}</p>
-                <p className="text-cream/90">
-                  Tap a spot in {activeRoomMeta.label} (or Arrow keys + Enter).
-                </p>
+          {/* Active Room / Garden SVG + roomy 8x6 snapping grid + roaming cat */}
+          <div className="diorama-card relative overflow-hidden bg-cream">
+            {/* Pinned Room Header / Strict Fixed-Height Zero-Shift Selection Helper */}
+            {selectedId && selectedName ? (
+              <div className="h-8 flex items-center justify-between gap-2 border-b-2 border-cocoa bg-pine px-2.5 text-xs text-cream">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <PlaceableArt
+                    id={selectedId}
+                    className="h-5 w-5 shrink-0 rounded bg-cream p-0.5"
+                  />
+                  <span className="truncate font-bold text-gold">
+                    Tap a spot for {selectedName}
+                  </span>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  {selectedIsPlaced && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        removeItem(selectedId);
+                        setSelectedId(null);
+                        setAnnouncement(`${selectedName} returned to tray.`);
+                      }}
+                      className="rounded-full border border-cocoa bg-cranberry px-2 py-0.5 text-[10px] font-bold leading-none text-white cursor-pointer"
+                    >
+                      Pack
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedId(null)}
+                    className="rounded-full border border-cocoa bg-cream px-2 py-0.5 text-[10px] font-bold leading-none text-cocoa cursor-pointer"
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="h-8 flex items-center justify-between border-b-2 border-cocoa bg-snow/80 px-2.5 text-[11px] sm:text-xs font-bold text-pine">
+                <span>{activeRoomMeta.title}</span>
+                <span className="text-cocoa/80">
+                  {activePlacements.length}/48 spots
+                </span>
+              </div>
+            )}
+
+            <div className="w-full bg-cream/75 flex items-center justify-center">
+              <div className="relative aspect-[4/3] w-full max-w-[min(100%,calc(30dvh*4/3))] sm:max-w-[min(100%,calc(39dvh*4/3))]">
+                <RoomSceneSvg room={state.activeRoom} cosmetics={state.cosmetics} />
+
+                <div
+                  role="group"
+                  aria-label={`${activeRoomMeta.title} decoration grid`}
+                  className="absolute inset-0 grid grid-cols-8 grid-rows-6 p-1"
+                >
+                  {GRID_CELLS.map(({ col, row, id }) => (
+                    <RoomGridCell
+                      key={id}
+                      col={col}
+                      row={row}
+                      cellId={id}
+                      placedId={placedMap.get(id) ?? null}
+                      selectedId={selectedId}
+                      justPlacedId={justPlacedId}
+                      isDraggingAny={activeDragId !== null}
+                      onCellClick={handleCellClick}
+                      onItemSelect={handleSelectItem}
+                      onCellKeyDown={handleCellKeyDown}
+                      registerCellRef={registerCellRef}
+                    />
+                  ))}
+                </div>
+
+                <RoomCatCompanion />
               </div>
             </div>
-            <div className="flex items-center gap-2">
-              {selectedIsPlaced && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    removeItem(selectedId);
-                    setSelectedId(null);
-                    setAnnouncement(`${selectedName} returned to tray.`);
-                  }}
-                  className="diorama-btn bg-cranberry px-3.5 py-1.5 text-sm font-bold text-white cursor-pointer"
-                >
-                  Put in tray
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => setSelectedId(null)}
-                className="diorama-btn bg-cream px-3.5 py-1.5 text-sm font-bold text-cocoa cursor-pointer"
-              >
-                Cancel
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Active Room / Garden SVG + roomy 8x6 snapping grid + roaming cat */}
-        <div className="diorama-card relative overflow-hidden bg-cream">
-          <div className="flex items-center justify-between border-b-2 border-cocoa bg-snow/80 px-3.5 py-1.5 text-xs font-bold text-pine">
-            <span>{activeRoomMeta.title}</span>
-            <span className="text-cocoa/80">
-              {activePlacements.length}/48 spots filled
-            </span>
-          </div>
-          <div className="relative aspect-[4/3] w-full">
-            <RoomSceneSvg room={state.activeRoom} cosmetics={state.cosmetics} />
-
-            <div
-              role="group"
-              aria-label={`${activeRoomMeta.title} decoration grid`}
-              className="absolute inset-0 grid grid-cols-8 grid-rows-6 p-1"
-            >
-              {GRID_CELLS.map(({ col, row, id }) => (
-                <RoomGridCell
-                  key={id}
-                  col={col}
-                  row={row}
-                  cellId={id}
-                  placedId={placedMap.get(id) ?? null}
-                  selectedId={selectedId}
-                  justPlacedId={justPlacedId}
-                  isDraggingAny={activeDragId !== null}
-                  onCellClick={handleCellClick}
-                  onItemSelect={handleSelectItem}
-                  onCellKeyDown={handleCellKeyDown}
-                  registerCellRef={registerCellRef}
-                />
-              ))}
-            </div>
-
-            <RoomCatCompanion />
           </div>
         </div>
 
-        {/* Cat Companion Wardrobe + Home Style Cosmetics */}
-        <CatWardrobeDrawer />
-        <CosmeticsDrawer />
-
-        {/* Dual-tab Decoration & Furniture Tray */}
+        {/* Unified Scrollable Studio Dock (stays below pinned room — zero scroll-up!) */}
         <section
           ref={setTrayRef}
-          aria-label="Decoration and furniture tray"
+          aria-label="Home studio controls"
           className={[
-            'diorama-card p-4 transition-colors',
+            'diorama-card flex flex-1 min-h-0 flex-col overflow-hidden transition-colors',
             isOverTray ? 'bg-gold/35' : 'bg-snow',
           ].join(' ')}
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div role="tablist" aria-label="Tray categories" className="flex gap-2">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={trayTab === 'furniture'}
-                onClick={() => setTrayTab('furniture')}
-                className={[
-                  'diorama-btn px-3.5 py-1.5 text-xs font-bold cursor-pointer',
-                  trayTab === 'furniture'
-                    ? 'bg-pine text-cream'
-                    : 'bg-cream text-cocoa',
-                ].join(' ')}
-              >
-                Furniture &amp; Garden ({trayFurnitureItems.length})
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={trayTab === 'advent'}
-                onClick={() => setTrayTab('advent')}
-                className={[
-                  'diorama-btn px-3.5 py-1.5 text-xs font-bold cursor-pointer',
-                  trayTab === 'advent'
-                    ? 'bg-pine text-cream'
-                    : 'bg-cream text-cocoa',
-                ].join(' ')}
-              >
-                Advent Keepsakes ({trayAdventItems.length})
-              </button>
-            </div>
-
-            <Link
-              to="/collection"
-              className="text-xs font-bold text-pine underline min-h-[44px] inline-flex items-center px-1"
+          {/* Pinned 4-Tab Dock Bar */}
+          <div
+            role="tablist"
+            aria-label="Studio tools"
+            className="shrink-0 grid grid-cols-4 gap-1 border-b-2 border-cocoa bg-cream px-2 py-1.5"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={dockTab === 'furniture'}
+              onClick={() => setDockTab('furniture')}
+              className={[
+                'min-h-[36px] rounded-xl border-2 border-cocoa px-1.5 py-1 text-[11px] sm:text-xs font-bold transition-colors cursor-pointer truncate',
+                dockTab === 'furniture'
+                  ? 'bg-pine text-cream shadow-[0_1.5px_0_#4A2F27]'
+                  : 'bg-snow/80 text-cocoa',
+              ].join(' ')}
             >
-              View Collection
-            </Link>
+              Items ({trayFurnitureItems.length})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={dockTab === 'advent'}
+              onClick={() => setDockTab('advent')}
+              className={[
+                'min-h-[36px] rounded-xl border-2 border-cocoa px-1.5 py-1 text-[11px] sm:text-xs font-bold transition-colors cursor-pointer truncate',
+                dockTab === 'advent'
+                  ? 'bg-pine text-cream shadow-[0_1.5px_0_#4A2F27]'
+                  : 'bg-snow/80 text-cocoa',
+              ].join(' ')}
+            >
+              Advent ({trayAdventItems.length})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={dockTab === 'cat'}
+              onClick={() => {
+                setSelectedId(null);
+                setDockTab('cat');
+              }}
+              className={[
+                'min-h-[36px] rounded-xl border-2 border-cocoa px-1.5 py-1 text-[11px] sm:text-xs font-bold transition-colors cursor-pointer truncate',
+                dockTab === 'cat'
+                  ? 'bg-cranberry text-white shadow-[0_1.5px_0_#4A2F27]'
+                  : 'bg-snow/80 text-cocoa',
+              ].join(' ')}
+            >
+              {state.cat.name}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={dockTab === 'style'}
+              onClick={() => {
+                setSelectedId(null);
+                setDockTab('style');
+              }}
+              className={[
+                'min-h-[36px] rounded-xl border-2 border-cocoa px-1.5 py-1 text-[11px] sm:text-xs font-bold transition-colors cursor-pointer truncate',
+                dockTab === 'style'
+                  ? 'bg-pine text-gold shadow-[0_1.5px_0_#4A2F27]'
+                  : 'bg-snow/80 text-cocoa',
+              ].join(' ')}
+            >
+              Style
+            </button>
           </div>
 
-          {trayTab === 'furniture' ? (
-            trayFurnitureItems.length === 0 ? (
-              <p className="mt-3 rounded-xl border-2 border-dashed border-cocoa/40 bg-cream/85 px-4 py-3 text-sm text-cocoa">
-                Every furniture &amp; garden piece is placed in {activeRoomMeta.label}!
-                Drag an item here (or tap it) to pack it away.
-              </p>
-            ) : (
-              <>
-                <p className="mt-2 text-xs text-cocoa/85">
-                  Drag furniture or garden decor into any room, or tap to pick a spot.
+          {/* Scrollable Dock Content */}
+          {dockTab === 'furniture' && (
+            <div className="studio-scroll flex-1 min-h-0 overflow-y-auto overscroll-contain p-2">
+              {trayFurnitureItems.length === 0 ? (
+                <p className="rounded-xl border-2 border-dashed border-cocoa/40 bg-cream/85 px-3 py-2.5 text-xs sm:text-sm text-cocoa">
+                  Every piece is placed in {activeRoomMeta.label}! Drag an item here or tap it to pack it away.
                 </p>
-                <div className="mt-3 flex flex-wrap gap-2.5">
-                  {trayFurnitureItems.map((item) => (
+              ) : (
+                <>
+                  <p className="mb-1.5 text-[11px] font-medium text-cocoa/80 truncate">
+                    Tap an item, then tap a spot above (or hold &amp; drag).
+                  </p>
+                  <div className="grid grid-cols-4 sm:grid-cols-6 gap-1.5">
+                    {trayFurnitureItems.map((item) => (
+                      <DraggableTrayItem
+                        key={item.id}
+                        id={item.id}
+                        name={item.name}
+                        badge={item.category === 'garden' ? 'Yard' : undefined}
+                        isSelected={selectedId === item.id}
+                        onSelect={handleSelectItem}
+                      />
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {dockTab === 'advent' && (
+            <div className="studio-scroll flex-1 min-h-0 overflow-y-auto overscroll-contain p-2.5">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <p className="text-[11px] font-medium text-cocoa/80">
+                  Unlocked keepsakes &amp; streak rewards
+                </p>
+                <Link
+                  to="/collection"
+                  className="text-xs font-bold text-pine underline shrink-0"
+                >
+                  Collection
+                </Link>
+              </div>
+
+              {unlockedDecorations.length === 0 && !streakSummary.rewardUnlocked ? (
+                <div className="rounded-xl border-2 border-dashed border-cocoa/45 bg-cream p-3.5 text-center">
+                  <p className="text-sm font-bold text-pine">
+                    No advent keepsakes unwrapped yet!
+                  </p>
+                  <p className="mt-1 text-xs text-cocoa">
+                    Open doors in Advent to earn 24 decorations—or decorate now with Items.
+                  </p>
+                  <Link
+                    to="/advent"
+                    className="diorama-btn mt-2.5 inline-flex items-center justify-center bg-cranberry px-4 py-1.5 text-xs font-bold text-white"
+                  >
+                    Go to Advent
+                  </Link>
+                </div>
+              ) : trayAdventItems.length === 0 ? (
+                <p className="rounded-xl border-2 border-dashed border-cocoa/40 bg-cream/85 px-3 py-3 text-xs sm:text-sm text-cocoa">
+                  {isOverTray
+                    ? 'Release to pack this item back into your tray.'
+                    : `All unlocked keepsakes are placed in ${activeRoomMeta.label}! Switch rooms above to decorate another scene.`}
+                </p>
+              ) : (
+                <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
+                  {trayAdventItems.map((item) => (
                     <DraggableTrayItem
                       key={item.id}
                       id={item.id}
                       name={item.name}
-                      badge={item.category === 'garden' ? 'Yard' : undefined}
+                      badge={item.badge}
                       isSelected={selectedId === item.id}
                       onSelect={handleSelectItem}
                     />
                   ))}
                 </div>
-              </>
-            )
-          ) : unlockedDecorations.length === 0 && !streakSummary.rewardUnlocked ? (
-            <div className="mt-3 rounded-xl border-2 border-dashed border-cocoa/45 bg-cream p-5 text-center">
-              <p className="font-bold text-pine">
-                No advent keepsakes unwrapped yet!
-              </p>
-              <p className="mt-1 text-sm text-cocoa">
-                Open doors in the Advent calendar to earn 24 special decorations—or
-                furnish your rooms right now with the Furniture &amp; Garden tab.
-              </p>
-              <Link
-                to="/advent"
-                className="diorama-btn mt-4 inline-flex items-center justify-center bg-cranberry px-5 py-2.5 text-sm font-bold text-white"
-              >
-                Go to Advent Calendar
-              </Link>
+              )}
             </div>
-          ) : trayAdventItems.length === 0 ? (
-            <p className="mt-3 rounded-xl border-2 border-dashed border-cocoa/40 bg-cream/85 px-4 py-3 text-sm text-cocoa">
-              {isOverTray
-                ? 'Release to pack this item back into your tray.'
-                : `All unlocked keepsakes are already placed in ${activeRoomMeta.label}! Switch rooms above to decorate another scene too.`}
-            </p>
-          ) : (
-            <>
-              <p className="mt-2 text-xs text-cocoa/85">
-                Drag an advent keepsake onto {activeRoomMeta.label}, or tap to pick a spot.
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2.5">
-                {trayAdventItems.map((item) => (
-                  <DraggableTrayItem
-                    key={item.id}
-                    id={item.id}
-                    name={item.name}
-                    badge={item.badge}
-                    isSelected={selectedId === item.id}
-                    onSelect={handleSelectItem}
-                  />
-                ))}
-              </div>
-            </>
           )}
+
+          {dockTab === 'cat' && <CatWardrobeDrawer embedded />}
+
+          {dockTab === 'style' && <CosmeticsDrawer embedded />}
         </section>
       </div>
 

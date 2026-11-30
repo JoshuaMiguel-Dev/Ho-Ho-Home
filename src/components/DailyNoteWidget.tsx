@@ -88,32 +88,27 @@ export function DailyNoteWidget() {
         <div
           role="region"
           aria-label="Daily note notification"
-          className="mx-auto mt-3 w-full max-w-3xl px-3 sm:px-4"
+          className="fixed top-[56px] right-2.5 left-2.5 z-40 mx-auto max-w-md pointer-events-none"
         >
-          <div className="diorama-card animate-nudge bg-cranberry px-4 py-3 text-white flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
+          <div className="pointer-events-auto diorama-card animate-nudge bg-cranberry px-2.5 py-1.5 text-white flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
               <div className="relative shrink-0">
-                <EnvelopeIcon className="h-10 w-10" />
+                <EnvelopeIcon className="h-7 w-7" />
                 <span
                   aria-hidden="true"
-                  className="absolute -top-1 -right-1 h-3.5 w-3.5 rounded-full bg-gold border-2 border-cocoa"
+                  className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-gold border border-cocoa"
                 />
               </div>
-              <div className="min-w-0">
-                <p className="font-display text-base font-semibold leading-tight text-white">
-                  Your Daily Note is waiting!
-                </p>
-                <p className="text-xs text-white/95">
-                  Open today’s warm note &amp; light up today’s Christmas bulb.
-                </p>
-              </div>
+              <p className="font-display text-xs sm:text-sm font-semibold leading-tight text-white truncate">
+                Daily Note waiting!
+              </p>
             </div>
 
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
                 onClick={handleOpenNote}
-                className="diorama-btn bg-gold px-4 py-1.5 text-xs font-bold text-cocoa cursor-pointer"
+                className="min-h-[34px] rounded-full border-2 border-cocoa bg-gold px-3 py-0.5 text-xs font-bold text-cocoa shadow-[0_2px_0_#4A2F27] cursor-pointer"
               >
                 Open Note
               </button>
@@ -121,9 +116,9 @@ export function DailyNoteWidget() {
                 type="button"
                 onClick={() => setDismissedBannerForKey(summary.todayKey)}
                 aria-label="Remind me later"
-                className="flex h-11 w-11 items-center justify-center rounded-full border-2 border-cocoa bg-cream text-cocoa cursor-pointer"
+                className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-cocoa bg-cream text-cocoa cursor-pointer"
               >
-                <CloseIcon className="h-4 w-4" />
+                <CloseIcon className="h-3.5 w-3.5" />
               </button>
             </div>
           </div>

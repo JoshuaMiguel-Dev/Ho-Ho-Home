@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { AppLogoSvg } from '../art/AppLogoSvg';
 import { appName } from '../config/app';
 import { useAppState } from '../context/AppStateContext';
@@ -26,6 +26,8 @@ const NAV_ITEMS = [
 ] as const;
 
 export function Layout() {
+  const { pathname } = useLocation();
+  const isHome = pathname === '/';
   const {
     state,
     storageWarning,
@@ -37,7 +39,7 @@ export function Layout() {
   } = useAppState();
 
   return (
-    <div className="min-h-dvh bg-cream text-cocoa flex flex-col">
+    <div className="h-dvh w-full overflow-hidden bg-cream text-cocoa flex flex-col">
       <SnowfallOverlay />
       <AmbientSoundPlayer />
 
@@ -48,14 +50,14 @@ export function Layout() {
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-30 bg-pine text-cream border-b-[2.5px] border-cocoa">
-        <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-3 sm:px-4 py-2">
+      <header className="shrink-0 z-30 bg-pine text-cream border-b-[2.5px] border-cocoa">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-3 sm:px-4 py-1.5">
           <div className="flex items-center gap-2 min-w-0">
             <AppLogoSvg
               catHat={state.cosmetics.catHat}
-              className="h-9 w-9 shrink-0"
+              className="h-8 w-8 sm:h-9 sm:w-9 shrink-0"
             />
-            <span className="font-display text-[18px] sm:text-[20px] font-semibold tracking-tight text-cream truncate">
+            <span className="font-display text-[17px] sm:text-[20px] font-semibold tracking-tight text-cream truncate">
               {appName}
             </span>
           </div>
@@ -74,16 +76,16 @@ export function Layout() {
               }
               title={state.settings.soundEnabled ? 'Sound on' : 'Sound off'}
               className={[
-                'flex h-11 w-11 items-center justify-center rounded-full border-2 border-cocoa transition-colors cursor-pointer',
+                'flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full border-2 border-cocoa transition-colors cursor-pointer',
                 state.settings.soundEnabled
                   ? 'bg-gold text-cocoa'
                   : 'bg-pine text-cream/75',
               ].join(' ')}
             >
               {state.settings.soundEnabled ? (
-                <SoundOnIcon className="h-5 w-5" />
+                <SoundOnIcon className="h-4 w-4 sm:h-5 sm:w-5" />
               ) : (
-                <SoundOffIcon className="h-5 w-5" />
+                <SoundOffIcon className="h-4 w-4 sm:h-5 sm:w-5" />
               )}
             </button>
             <button
@@ -99,16 +101,16 @@ export function Layout() {
               }
               title={state.settings.snowEnabled ? 'Snow on' : 'Snow off'}
               className={[
-                'flex h-11 w-11 items-center justify-center rounded-full border-2 border-cocoa transition-colors cursor-pointer',
+                'flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full border-2 border-cocoa transition-colors cursor-pointer',
                 state.settings.snowEnabled
                   ? 'bg-snow text-pine'
                   : 'bg-pine text-cream/75',
               ].join(' ')}
             >
-              <SnowflakeIcon className="h-5 w-5" />
+              <SnowflakeIcon className="h-4 w-4 sm:h-5 sm:w-5" />
             </button>
             <span
-              className="rounded-full bg-gold px-2.5 py-1 text-xs sm:text-sm font-bold text-cocoa border-2 border-cocoa"
+              className="rounded-full bg-gold px-2.5 py-1 text-xs font-bold text-cocoa border-2 border-cocoa"
               aria-label={`${state.openedDoors.length} of 24 advent doors opened`}
             >
               {state.openedDoors.length}/24
@@ -116,60 +118,73 @@ export function Layout() {
           </div>
         </div>
         {import.meta.env.DEV && devDateOverride && (
-          <div className="border-t-2 border-cocoa bg-cranberry px-4 py-1 text-center text-xs font-bold text-white">
+          <div className="border-t-2 border-cocoa bg-cranberry px-4 py-0.5 text-center text-[11px] font-bold text-white">
             Dev Time-Travel Active: {devDateOverride}
           </div>
         )}
       </header>
 
-      <DailyNoteWidget />
+      <div className="shrink-0 z-20">
+        <DailyNoteWidget />
 
-      {(storageWarning || saveError) && (
-        <div
-          role="alert"
-          className="mx-auto mt-3 w-full max-w-2xl px-4 space-y-2"
+        {(storageWarning || saveError) && (
+          <div
+            role="alert"
+            className="mx-auto mt-1.5 w-full max-w-3xl px-3 sm:px-4 space-y-1.5"
+          >
+            {storageWarning && (
+              <div className="diorama-card flex items-center justify-between gap-2 bg-snow px-3 py-2 text-xs text-cocoa">
+                <p>{storageWarning}</p>
+                <button
+                  type="button"
+                  onClick={dismissStorageWarning}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-cocoa bg-cream text-cocoa cursor-pointer"
+                  aria-label="Dismiss storage notice"
+                >
+                  <CloseIcon className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+            {saveError && (
+              <div className="diorama-card flex items-center justify-between gap-2 bg-cranberry px-3 py-2 text-xs font-medium text-white">
+                <p>{saveError}</p>
+                <button
+                  type="button"
+                  onClick={dismissSaveError}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-cocoa bg-cream text-cocoa cursor-pointer"
+                  aria-label="Dismiss save error"
+                >
+                  <CloseIcon className="h-4 w-4" />
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {isHome ? (
+        <main
+          id="main-content"
+          className="relative mx-auto flex w-full max-w-3xl flex-1 min-h-0 flex-col overflow-hidden px-2.5 sm:px-4 py-1.5"
         >
-          {storageWarning && (
-            <div className="diorama-card flex items-start justify-between gap-3 bg-snow px-4 py-3 text-sm text-cocoa">
-              <p>{storageWarning}</p>
-              <button
-                type="button"
-                onClick={dismissStorageWarning}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-cocoa bg-cream text-cocoa cursor-pointer"
-                aria-label="Dismiss storage notice"
-              >
-                <CloseIcon className="h-4 w-4" />
-              </button>
-            </div>
-          )}
-          {saveError && (
-            <div className="diorama-card flex items-start justify-between gap-3 bg-cranberry px-4 py-3 text-sm font-medium text-white">
-              <p>{saveError}</p>
-              <button
-                type="button"
-                onClick={dismissSaveError}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-cocoa bg-cream text-cocoa cursor-pointer"
-                aria-label="Dismiss save error"
-              >
-                <CloseIcon className="h-4 w-4" />
-              </button>
-            </div>
-          )}
-        </div>
+          <Outlet />
+        </main>
+      ) : (
+        <main
+          id="main-content"
+          className="studio-scroll relative flex-1 min-h-0 overflow-y-auto overscroll-contain"
+        >
+          <div className="mx-auto w-full max-w-3xl px-3 sm:px-4 pt-3 pb-6">
+            <Outlet />
+          </div>
+        </main>
       )}
-
-      <main
-        id="main-content"
-        className="relative z-10 mx-auto w-full max-w-3xl flex-1 px-3 sm:px-4 pt-5 pb-24"
-      >
-        <Outlet />
-      </main>
 
       <nav
         aria-label="Main navigation"
-        className="fixed right-0 bottom-0 left-0 z-30 border-t-[2.5px] border-cocoa bg-cream/98"
+        className="shrink-0 z-30 border-t-[2.5px] border-cocoa bg-cream"
       >
-        <ul className="mx-auto grid max-w-3xl grid-cols-5 gap-1 px-1.5 py-1.5">
+        <ul className="mx-auto grid max-w-3xl grid-cols-5 gap-1 px-1.5 py-1">
           {NAV_ITEMS.map(({ to, label, Icon, end }) => (
             <li key={to}>
               <NavLink
@@ -177,14 +192,14 @@ export function Layout() {
                 end={end}
                 className={({ isActive }) =>
                   [
-                    'flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-bold transition-colors',
+                    'flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-bold transition-colors',
                     isActive
                       ? 'bg-pine text-cream border-2 border-cocoa shadow-[0_2px_0_#4A2F27]'
                       : 'text-cocoa hover:bg-snow/80',
                   ].join(' ')
                 }
               >
-                <Icon className="h-5 w-5" />
+                <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
                 <span>{label}</span>
               </NavLink>
             </li>
