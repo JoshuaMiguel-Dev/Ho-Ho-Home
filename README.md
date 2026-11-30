@@ -41,5 +41,6 @@ In development (`npm run dev`), Settings includes a collapsible **Dev Tools: Tim
 ## Privacy
 All of your progress (name, opened doors, room & garden layouts, cat companion, cosmetics, daily notes, light streak, gift list, and settings) is stored only in `localStorage` in this browser on this device. There are no accounts, no backend, no analytics, and no tracking. Clearing your browser data deletes your progress; use **Settings → Export JSON Backup** to keep a backup copy.
 
-## Live Link & Screenshots
-*To be added after deployment.*
+## Live App
+- **Live Site:** https://ho-ho-home.vercel.app/
+- **Install as an App (PWA):** Open the link on Android (Chrome → **Install app**) or iOS (Safari → **Share → Add to Home Screen**), or view **Settings → Install on Your Phone** inside the app.

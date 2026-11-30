@@ -14,6 +14,9 @@ function htmlAppTitlePlugin(): Plugin {
 }
 
 export default defineConfig({
+  build: {
+    assetsInlineLimit: 0,
+  },
   plugins: [
     react(),
     tailwindcss(),

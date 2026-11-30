@@ -10,7 +10,7 @@
   - Daily living/motivation notes with waiting notification pop-up + 7-bulb Christmas Light Streak unlocking the Starlight Bundle (Aurora Globe, Aurora Sky, Starlight Cat Wings).
 
 ## Current Task
-- Final Stage: Deployment — pre-push checks, GitHub push (`JoshuaMiguel-Dev/Ho-Ho-Home`), and Vercel deployment.
+- Live at https://ho-ho-home.vercel.app/ (GitHub: `JoshuaMiguel-Dev/Ho-Ho-Home`). Ready for final phone PWA verification.
 
 ## Decisions
 - `STORAGE_VERSION = 3` automatically migrates both `v1` and `v2` saves/backups cleanly.
