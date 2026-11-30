@@ -1,6 +1,7 @@
 import type {
   CatHatId,
   FurnitureId,
+  PlaceableId,
   RoomId,
   SkyMoodId,
   TreeStyleId,
@@ -175,3 +176,53 @@ export const CAT_HAT_OPTIONS: ReadonlyArray<{
   { id: 'gold-crown', label: 'Star Crown' },
   { id: 'cozy-scarf', label: 'Cozy Bow' },
 ];
+
+export interface PlaceableDisplayMetrics {
+  /** Multiplier relative to one 100x100 room grid cell */
+  scale: number;
+  /** Floor/surface items anchor to cell bottom; hanging items center */
+  anchor: 'bottom' | 'center';
+}
+
+const HANGING_OR_WALL_ITEMS = new Set<PlaceableId>([
+  'star-topper',
+  'fairy-lights',
+  'red-stocking',
+  'green-stocking',
+  'holly-wreath',
+  'knitted-mitten',
+  'paper-lantern',
+]);
+
+const PLACEABLE_SCALE_MAP: Partial<Record<PlaceableId, number>> = {
+  // Tall standing furniture & garden posts
+  bookshelf: 1.42,
+  'floor-lamp': 1.42,
+  'lamp-post': 1.45,
+  // Medium floor & yard furniture
+  armchair: 1.28,
+  'rocking-chair': 1.28,
+  'garden-bench': 1.28,
+  birdhouse: 1.22,
+  mailbox: 1.22,
+  'potted-holly': 1.16,
+  'firewood-rack': 1.15,
+  'coffee-table': 1.15,
+  'cat-bed': 1.05,
+  // Small tabletop & tree keepsakes
+  'cocoa-mug': 0.76,
+  'cookie-plate': 0.78,
+  'pillar-candle': 0.78,
+  'candy-cane': 0.8,
+  'snow-globe': 0.8,
+  'jingle-bell': 0.76,
+  pinecone: 0.76,
+  'robin-bird': 0.78,
+};
+
+export function getPlaceableMetrics(id: PlaceableId): PlaceableDisplayMetrics {
+  return {
+    scale: PLACEABLE_SCALE_MAP[id] ?? 0.96,
+    anchor: HANGING_OR_WALL_ITEMS.has(id) ? 'center' : 'bottom',
+  };
+}

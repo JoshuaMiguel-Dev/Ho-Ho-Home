@@ -28,6 +28,7 @@ import {
 import {
   FURNITURE_ITEMS,
   getFurnitureById,
+  getPlaceableMetrics,
   ROOMS,
 } from '../content/furniture';
 import { useAppState } from '../context/AppStateContext';
@@ -112,18 +113,41 @@ function DraggableTrayItem({
 
 interface DraggablePlacedItemProps {
   id: PlaceableId;
+  col: number;
+  row: number;
   isSelected: boolean;
   justPlaced: boolean;
   onSelect: (id: PlaceableId) => void;
 }
 
+function getHorizontalAlignClass(col: number): string {
+  if (col === 0) return 'justify-start';
+  if (col === ROOM_GRID_COLS - 1) return 'justify-end';
+  return 'justify-center';
+}
+
+function getPlacedArtStyle(id: PlaceableId, row: number) {
+  const { scale, anchor } = getPlaceableMetrics(id);
+  const clampedScale = row === 0 ? Math.min(scale, 1.05) : scale;
+  const pct = `${Math.round(clampedScale * 100)}%`;
+  return {
+    width: pct,
+    height: pct,
+    maxWidth: 'none',
+    transformOrigin: anchor === 'bottom' ? 'bottom center' : 'center',
+  } as const;
+}
+
 function DraggablePlacedItem({
   id,
+  col,
+  row,
   isSelected,
   justPlaced,
   onSelect,
 }: DraggablePlacedItemProps) {
   const name = getPlaceableName(id);
+  const { anchor } = getPlaceableMetrics(id);
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id });
 
   return (
@@ -139,7 +163,9 @@ function DraggablePlacedItem({
       aria-pressed={isSelected}
       aria-label={`${name} placed in scene. Drag to move or tap to select.`}
       className={[
-        'touch-none relative flex h-full w-full items-center justify-center rounded-xl transition-transform cursor-grab active:cursor-grabbing',
+        'touch-none relative flex h-full w-full overflow-visible rounded-xl transition-transform cursor-grab active:cursor-grabbing',
+        getHorizontalAlignClass(col),
+        anchor === 'bottom' ? 'items-end' : 'items-center',
         isSelected
           ? 'ring-3 ring-gold bg-cream/65 scale-105'
           : 'hover:scale-105',
@@ -147,10 +173,15 @@ function DraggablePlacedItem({
         isDragging ? 'opacity-25' : 'opacity-100',
       ].join(' ')}
     >
-      <PlaceableArt
-        id={id}
-        className="h-[92%] w-[92%] drop-shadow-[0_2px_0_rgba(74,47,39,0.55)] pointer-events-none"
-      />
+      <div
+        className="pointer-events-none shrink-0 flex items-end justify-center"
+        style={getPlacedArtStyle(id, row)}
+      >
+        <PlaceableArt
+          id={id}
+          className="h-full w-full drop-shadow-[0_2px_0_rgba(74,47,39,0.45)]"
+        />
+      </div>
     </button>
   );
 }
@@ -189,12 +220,14 @@ function RoomGridCell({
   const { isOver, setNodeRef } = useDroppable({ id: cellId });
   const showGuide = isDraggingAny || selectedId !== null;
   const spotLabel = `Row ${row + 1}, column ${col + 1}`;
+  const placedAnchor = placedId ? getPlaceableMetrics(placedId).anchor : 'center';
 
   return (
     <div
       ref={setNodeRef}
+      style={{ zIndex: selectedId === placedId && placedId ? 20 : row + 1 }}
       className={[
-        'relative flex items-center justify-center rounded-lg transition-colors',
+        'relative flex items-center justify-center overflow-visible rounded-lg transition-colors',
         isOver
           ? 'bg-gold/45 border-2 border-pine'
           : showGuide && !placedId
@@ -205,6 +238,8 @@ function RoomGridCell({
       {placedId && selectedId === null ? (
         <DraggablePlacedItem
           id={placedId}
+          col={col}
+          row={row}
           isSelected={false}
           justPlaced={justPlacedId === placedId}
           onSelect={onItemSelect}
@@ -228,23 +263,30 @@ function RoomGridCell({
               : spotLabel
           }
           className={[
-            'flex h-full w-full items-center justify-center rounded-lg',
+            'flex h-full w-full overflow-visible rounded-lg',
+            getHorizontalAlignClass(col),
+            placedAnchor === 'bottom' ? 'items-end' : 'items-center',
             selectedId
               ? 'cursor-pointer hover:bg-gold/35 focus-visible:bg-gold/45'
               : 'pointer-events-none',
           ].join(' ')}
         >
           {placedId && (
-            <PlaceableArt
-              id={placedId}
+            <div
               className={[
-                'h-[92%] w-[92%] drop-shadow-[0_2px_0_rgba(74,47,39,0.55)] pointer-events-none',
+                'pointer-events-none shrink-0 flex items-end justify-center',
                 selectedId === placedId
                   ? 'ring-3 ring-gold rounded-xl bg-cream/65'
                   : '',
                 justPlacedId === placedId ? 'animate-pop' : '',
               ].join(' ')}
-            />
+              style={getPlacedArtStyle(placedId, row)}
+            >
+              <PlaceableArt
+                id={placedId}
+                className="h-full w-full drop-shadow-[0_2px_0_rgba(74,47,39,0.45)]"
+              />
+            </div>
           )}
         </button>
       )}

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { PlaceableArt } from '../art/FurnitureArt';
 import { RoomSceneSvg } from '../art/RoomSceneSvg';
 import { appName } from '../config/app';
-import { ROOMS } from '../content/furniture';
+import { getPlaceableMetrics, ROOMS } from '../content/furniture';
 import { useAppState } from '../context/AppStateContext';
 import type { RoomId } from '../types/app';
 
@@ -245,18 +245,36 @@ export function CardMakerPage() {
             aria-label={`Card preview featuring ${roomMeta.title} with ${placements.length} placed items`}
           >
             <RoomSceneSvg room={selectedRoom} cosmetics={state.cosmetics} />
-            {placements.map((item) => (
-              <svg
-                key={item.itemId}
-                x={item.col * 100 + 6}
-                y={item.row * 100 + 6}
-                width="88"
-                height="88"
-                viewBox="0 0 80 80"
-              >
-                <PlaceableArt id={item.itemId} className="h-full w-full" />
-              </svg>
-            ))}
+            {[...placements]
+              .sort((a, b) => a.row - b.row)
+              .map((item) => {
+                const { scale, anchor } = getPlaceableMetrics(item.itemId);
+                const clampedScale = item.row === 0 ? Math.min(scale, 1.05) : scale;
+                const size = Math.round(100 * clampedScale);
+                const x = Math.max(
+                  0,
+                  Math.min(700 - size, item.col * 100 + (100 - size) / 2),
+                );
+                const y =
+                  anchor === 'bottom'
+                    ? Math.max(0, (item.row + 1) * 100 - size)
+                    : Math.max(
+                        0,
+                        Math.min(500 - size, item.row * 100 + (100 - size) / 2),
+                      );
+                return (
+                  <svg
+                    key={item.itemId}
+                    x={x}
+                    y={y}
+                    width={size}
+                    height={size}
+                    viewBox="0 0 80 80"
+                  >
+                    <PlaceableArt id={item.itemId} className="h-full w-full" />
+                  </svg>
+                );
+              })}
           </svg>
         </div>
 
