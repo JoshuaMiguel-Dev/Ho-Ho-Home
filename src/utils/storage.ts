@@ -1,4 +1,10 @@
-import { appStateSchema, MAX_IMPORT_BYTES } from '../schemas/storage';
+import {
+  appStateV2Schema,
+  defaultCosmetics,
+  defaultRoomLayouts,
+  MAX_IMPORT_BYTES,
+  parseAndMigrateAppState,
+} from '../schemas/storage';
 import { STORAGE_VERSION, type AppState } from '../types/app';
 
 export const STORAGE_KEY = 'ho-ho-home:state' as const;
@@ -6,6 +12,7 @@ export const STORAGE_KEY = 'ho-ho-home:state' as const;
 export interface LoadStateResult {
   ok: boolean;
   state: AppState;
+  migrated?: boolean;
   error?: string;
 }
 
@@ -17,6 +24,7 @@ export interface SaveStateResult {
 export interface ImportStateResult {
   ok: boolean;
   state?: AppState;
+  migrated?: boolean;
   error?: string;
 }
 
@@ -25,7 +33,10 @@ export function createDefaultState(): AppState {
     version: STORAGE_VERSION,
     name: null,
     openedDoors: [],
-    placements: [],
+    activeRoom: 'living',
+    roomLayouts: defaultRoomLayouts(),
+    cosmetics: defaultCosmetics(),
+    gifts: [],
     settings: {
       snowEnabled: true,
       soundEnabled: false,
@@ -43,7 +54,9 @@ function getDefaultStorage(): Storage | null {
   }
 }
 
-export function loadAppState(storage: Storage | null = getDefaultStorage()): LoadStateResult {
+export function loadAppState(
+  storage: Storage | null = getDefaultStorage(),
+): LoadStateResult {
   if (!storage) {
     return {
       ok: false,
@@ -78,7 +91,7 @@ export function loadAppState(storage: Storage | null = getDefaultStorage()): Loa
     };
   }
 
-  const validated = appStateSchema.safeParse(parsed);
+  const validated = parseAndMigrateAppState(parsed);
   if (!validated.success) {
     return {
       ok: false,
@@ -87,14 +100,18 @@ export function loadAppState(storage: Storage | null = getDefaultStorage()): Loa
     };
   }
 
-  return { ok: true, state: validated.data };
+  if (validated.migrated) {
+    saveAppState(validated.data, storage);
+  }
+
+  return { ok: true, state: validated.data, migrated: validated.migrated };
 }
 
 export function saveAppState(
   state: AppState,
   storage: Storage | null = getDefaultStorage(),
 ): SaveStateResult {
-  const validated = appStateSchema.safeParse(state);
+  const validated = appStateV2Schema.safeParse(state);
   if (!validated.success) {
     return {
       ok: false,
@@ -127,7 +144,7 @@ export function clearAppState(storage: Storage | null = getDefaultStorage()): vo
 }
 
 export function exportAppState(state: AppState): string {
-  const validated = appStateSchema.parse(state);
+  const validated = appStateV2Schema.parse(state);
   return JSON.stringify(validated, null, 2);
 }
 
@@ -150,7 +167,7 @@ export function parseImportJson(rawText: string, byteSize?: number): ImportState
     };
   }
 
-  const validated = appStateSchema.safeParse(parsed);
+  const validated = parseAndMigrateAppState(parsed);
   if (!validated.success) {
     return {
       ok: false,
@@ -158,7 +175,7 @@ export function parseImportJson(rawText: string, byteSize?: number): ImportState
     };
   }
 
-  return { ok: true, state: validated.data };
+  return { ok: true, state: validated.data, migrated: validated.migrated };
 }
 
 export function importAppState(
@@ -176,5 +193,5 @@ export function importAppState(
     return { ok: false, error: saved.error };
   }
 
-  return { ok: true, state: parsed.state };
+  return { ok: true, state: parsed.state, migrated: parsed.migrated };
 }

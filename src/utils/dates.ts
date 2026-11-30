@@ -10,7 +10,12 @@ import {
   isSameDay,
   startOfDay,
 } from 'date-fns';
-import type { CountdownInfo, DoorDay, DoorStatusInfo } from '../types/app';
+import type {
+  CountdownInfo,
+  DoorDay,
+  DoorStatusInfo,
+  NewYearCountdownInfo,
+} from '../types/app';
 
 const DECEMBER_MONTH_INDEX = 11;
 const CHRISTMAS_DAY = 25;
@@ -92,5 +97,39 @@ export function getChristmasCountdown(now: Date): CountdownInfo {
     hours,
     minutes,
     year,
+  };
+}
+
+/**
+ * Computes countdown to January 1 of the next local calendar year,
+ * and detects New Year's Day (January 1).
+ */
+export function getNewYearCountdown(now: Date): NewYearCountdownInfo {
+  const isNewYearsDay = now.getMonth() === 0 && now.getDate() === 1;
+  const targetYear = isNewYearsDay ? now.getFullYear() : now.getFullYear() + 1;
+
+  if (isNewYearsDay) {
+    return {
+      isNewYearsDay: true,
+      targetYear,
+      days: 0,
+      hours: 0,
+      minutes: 0,
+    };
+  }
+
+  const nextNewYear = new Date(targetYear, 0, 1, 0, 0, 0, 0);
+  const days = Math.max(0, differenceInDays(nextNewYear, now));
+  const afterDays = addDays(now, days);
+  const hours = Math.max(0, differenceInHours(nextNewYear, afterDays));
+  const afterHours = addHours(afterDays, hours);
+  const minutes = Math.max(0, differenceInMinutes(nextNewYear, afterHours));
+
+  return {
+    isNewYearsDay: false,
+    targetYear,
+    days,
+    hours,
+    minutes,
   };
 }

@@ -1,19 +1,20 @@
 # Ho Ho Home — Progress
 
 ## Done
-- Tasks 1–3: Vite/React/TS/Tailwind scaffold, types, Zod storage, date utils (16 tests), Welcome + routing.
-- Tasks 4–6: Original SVG room + 24 kawaii decorations, drag/snap/keyboard placement + autosave, 24-door Advent calendar.
-- Tasks 7–9: Christmas countdown + Dec 25/post-Dec 25 states, Collection w/ silhouettes, lightweight canvas snowfall + reduced-motion.
-- Tasks 10–12: Settings (name, toggles, JSON export/import, RESET, dev-only time-travel), a11y/error states, PWA manifest/SW/icons/install guide.
-- Tasks 13–14: `vercel.json` CSP + security headers, opened-door Zod invariant, `npm audit`, final `README.md` & `PROGRESS.md`.
+- MVP (Tasks 1–14): Vite/React/TS/Tailwind, Zod storage, local dates, Welcome/routing, SVG room + 24 advent decorations, drag/keyboard grid, Advent calendar, Countdown, Collection, Snowfall, Settings/backup/dev-clock, a11y, PWA, CSP (`vercel.json`).
+- Phase 2 Expansion:
+  - Storage v2 + automatic `v1 → v2` migration & expanded Vitest suite.
+  - 4 SVG scenes (`living`, `bedroom`, `kitchen`, `garden`), 12 indoor/garden furniture items, live Home Cosmetics (wallpaper, tree finish, sky mood, cat hat).
+  - Web Audio API procedural ambient sound (hearth + winter chimes) + New Year countdown (`Dec 26–Jan 1`).
+  - Client-side `<canvas>` PNG Christmas Card Maker + Zod-validated Gift List with budget totals.
 
 ## Current Task
-- MVP complete on localhost. Stopped and ready for Final Stage: Deploy once user says `"start deployment"`.
+- MVP + Phase 2 complete on localhost in `Main Projects\Ho Ho Home`. Ready for Final Stage (`"start deployment"`).
 
 ## Decisions
-- `appName = 'Ho Ho Home'` in `src/config/app.ts`; slug `ho-ho-home`; self-hosted Fredoka + DM Sans (`@fontsource`).
-- `7×5` room grid ensures `≥ 44px` cells at `375px` mobile; supports `@dnd-kit/core` drag + tap/Arrow-key placement.
-- CSP uses strict `script-src 'self'`, `font-src 'self'`, `connect-src 'self'`, and `style-src 'self' 'unsafe-inline'` (required by `@dnd-kit/core` / React inline styles).
+- `STORAGE_VERSION = 2` migrates `v1` saves/backups cleanly without losing progress.
+- 12 furniture/garden pieces are available immediately so rooms & garden can be decorated even before Dec 1; 24 advent decorations still require opened doors.
+- Bottom nav uses 5 tabs (`Home`, `Advent`, `Gifts`, `Card`, `Settings`) with `Collection` linked in Advent & Home tray to stay roomy at `375px`.
 
 ## Known Issues
-- `npm audit`: 0 runtime vulnerabilities; 4 moderate build-time advisories in `glob`/`minimatch` via `vite-plugin-pwa@2.0.0` (`workbox-build`). Fixing via `--force` would downgrade `vite-plugin-pwa` to v1 (incompatible with Vite 8); safe to monitor since build tools never ship in `dist/`.
+- `npm audit`: 0 runtime vulnerabilities; 4 moderate build-time advisories in `glob`/`minimatch` via `vite-plugin-pwa@2.0.0` (`workbox-build`, never shipped in `dist/`).

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { DecorationArt } from '../art/DecorationArt';
 import { DoorRewardModal } from '../components/DoorRewardModal';
 import { LockIcon, SparkleIcon } from '../components/NavIcons';
@@ -71,9 +72,14 @@ export function AdventPage() {
                 : 'One door unlocks each day from December 1 to 24.'}
           </p>
         </div>
-        <span className="rounded-full bg-pine px-3.5 py-1 text-sm font-bold text-gold border-2 border-cocoa">
-          {state.openedDoors.length} / 24 opened
-        </span>
+        <div className="flex items-center gap-2">
+          <Link
+            to="/collection"
+            className="diorama-btn inline-flex items-center bg-cream px-3.5 py-1.5 text-xs font-bold text-pine"
+          >
+            Collection ({state.openedDoors.length}/24)
+          </Link>
+        </div>
       </div>
 
       {readyCount === 0 && state.openedDoors.length === 0 && (

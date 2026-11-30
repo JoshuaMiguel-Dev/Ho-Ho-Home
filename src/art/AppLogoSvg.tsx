@@ -1,14 +1,20 @@
 import type { SVGProps } from 'react';
+import type { CatHatId } from '../types/app';
 
 interface AppLogoSvgProps extends SVGProps<SVGSVGElement> {
   label?: string;
+  catHat?: CatHatId;
 }
 
 /**
- * Original Ho Ho Home emblem: a round kawaii cat in a Santa hat
- * framed by a tiny cozy house silhouette.
+ * Original Ho Ho Home emblem: a round kawaii cat with customizable
+ * festive headgear framed by a tiny cozy house silhouette.
  */
-export function AppLogoSvg({ label, ...props }: AppLogoSvgProps) {
+export function AppLogoSvg({
+  label,
+  catHat = 'santa',
+  ...props
+}: AppLogoSvgProps) {
   return (
     <svg
       viewBox="0 0 120 120"
@@ -29,7 +35,6 @@ export function AppLogoSvg({ label, ...props }: AppLogoSvgProps) {
         stroke="#4A2F27"
         strokeWidth="4.5"
       />
-      {/* House chimney */}
       <rect
         x="78"
         y="24"
@@ -40,7 +45,6 @@ export function AppLogoSvg({ label, ...props }: AppLogoSvgProps) {
         stroke="#4A2F27"
         strokeWidth="4"
       />
-      {/* House roof */}
       <path
         d="M12 56L60 16L108 56H12Z"
         fill="#1F4D3A"
@@ -48,13 +52,13 @@ export function AppLogoSvg({ label, ...props }: AppLogoSvgProps) {
         strokeWidth="4.5"
         strokeLinejoin="round"
       />
-      {/* Snow trim on roof */}
       <path
         d="M18 53C24 59 34 59 40 53C46 59 56 59 60 53C64 59 74 59 80 53C86 59 96 59 102 53"
         stroke="#DCEBF5"
         strokeWidth="5"
         strokeLinecap="round"
       />
+
       {/* Round cat ears */}
       <path
         d="M37 64L34 48L48 56Z"
@@ -86,10 +90,7 @@ export function AppLogoSvg({ label, ...props }: AppLogoSvgProps) {
       <circle cx="50" cy="72" r="3" fill="#4A2F27" />
       <circle cx="70" cy="72" r="3" fill="#4A2F27" />
       {/* Nose & happy cat smile */}
-      <path
-        d="M57 77H63L60 80Z"
-        fill="#B3262E"
-      />
+      <path d="M57 77H63L60 80Z" fill="#B3262E" />
       <path
         d="M54 82C56 85 59 85 60 82C61 85 64 85 66 82"
         stroke="#4A2F27"
@@ -104,34 +105,85 @@ export function AppLogoSvg({ label, ...props }: AppLogoSvgProps) {
         strokeWidth="3"
         strokeLinecap="round"
       />
-      {/* Santa hat */}
-      <path
-        d="M39 58C43 40 67 34 84 48C78 55 72 57 78 59H39Z"
-        fill="#B3262E"
-        stroke="#4A2F27"
-        strokeWidth="4"
-        strokeLinejoin="round"
-      />
-      {/* Hat fluffy brim */}
-      <rect
-        x="36"
-        y="52"
-        width="48"
-        height="10"
-        rx="5"
-        fill="#FFF8EC"
-        stroke="#4A2F27"
-        strokeWidth="4"
-      />
-      {/* Hat pom-pom */}
-      <circle
-        cx="86"
-        cy="47"
-        r="6.5"
-        fill="#FFF8EC"
-        stroke="#4A2F27"
-        strokeWidth="4"
-      />
+
+      {/* Cosmetic headgear */}
+      {catHat === 'santa' && (
+        <>
+          <path
+            d="M39 58C43 40 67 34 84 48C78 55 72 57 78 59H39Z"
+            fill="#B3262E"
+            stroke="#4A2F27"
+            strokeWidth="4"
+            strokeLinejoin="round"
+          />
+          <rect
+            x="36"
+            y="52"
+            width="48"
+            height="10"
+            rx="5"
+            fill="#FFF8EC"
+            stroke="#4A2F27"
+            strokeWidth="4"
+          />
+          <circle
+            cx="86"
+            cy="47"
+            r="6.5"
+            fill="#FFF8EC"
+            stroke="#4A2F27"
+            strokeWidth="4"
+          />
+        </>
+      )}
+
+      {catHat === 'reindeer-beanie' && (
+        <>
+          <path
+            d="M38 56 C40 37 80 37 82 56 Z"
+            fill="#1F4D3A"
+            stroke="#4A2F27"
+            strokeWidth="4"
+            strokeLinejoin="round"
+          />
+          <rect
+            x="36"
+            y="51"
+            width="48"
+            height="9"
+            rx="4.5"
+            fill="#E8B04B"
+            stroke="#4A2F27"
+            strokeWidth="3.5"
+          />
+          <circle
+            cx="60"
+            cy="37"
+            r="6.5"
+            fill="#B3262E"
+            stroke="#4A2F27"
+            strokeWidth="3.5"
+          />
+        </>
+      )}
+
+      {catHat === 'gold-crown' && (
+        <path
+          d="M42 56 L40 40 L52 48 L60 36 L68 48 L80 40 L78 56 Z"
+          fill="#E8B04B"
+          stroke="#4A2F27"
+          strokeWidth="3.8"
+          strokeLinejoin="round"
+        />
+      )}
+
+      {catHat === 'cozy-scarf' && (
+        <>
+          <ellipse cx="52" cy="52" rx="9" ry="5.5" fill="#B3262E" stroke="#4A2F27" strokeWidth="3.5" />
+          <ellipse cx="68" cy="52" rx="9" ry="5.5" fill="#B3262E" stroke="#4A2F27" strokeWidth="3.5" />
+          <circle cx="60" cy="52" r="4.5" fill="#E8B04B" stroke="#4A2F27" strokeWidth="3" />
+        </>
+      )}
     </svg>
   );
 }

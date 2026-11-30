@@ -10,21 +10,34 @@ import {
   type DragEndEvent,
   type DragStartEvent,
 } from '@dnd-kit/core';
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from 'react';
 import { Link } from 'react-router-dom';
-import { DecorationArt } from '../art/DecorationArt';
+import { isFurnitureId, PlaceableArt } from '../art/FurnitureArt';
 import { RoomSceneSvg } from '../art/RoomSceneSvg';
 import {
   getDecorationById,
   getUnlockedDecorations,
-  type DecorationItem,
 } from '../content/decorations';
+import {
+  FURNITURE_ITEMS,
+  getFurnitureById,
+  ROOMS,
+} from '../content/furniture';
 import { useAppState } from '../context/AppStateContext';
 import {
   ROOM_GRID_COLS,
   ROOM_GRID_ROWS,
   type DecorationId,
+  type PlaceableId,
 } from '../types/app';
+import { CosmeticsDrawer } from './CosmeticsDrawer';
 
 const GRID_CELLS: ReadonlyArray<{ col: number; row: number; id: string }> =
   Array.from({ length: ROOM_GRID_ROWS }, (_, row) =>
@@ -41,20 +54,31 @@ function parseCellId(id: string): { col: number; row: number } | null {
   return { col: Number(match[1]), row: Number(match[2]) };
 }
 
+function getPlaceableName(id: PlaceableId): string {
+  if (isFurnitureId(id)) {
+    return getFurnitureById(id).name;
+  }
+  return getDecorationById(id as DecorationId).name;
+}
+
+type TrayTab = 'furniture' | 'advent';
+
 interface DraggableTrayItemProps {
-  item: DecorationItem;
+  id: PlaceableId;
+  name: string;
+  badge?: string;
   isSelected: boolean;
-  onSelect: (id: DecorationId) => void;
+  onSelect: (id: PlaceableId) => void;
 }
 
 function DraggableTrayItem({
-  item,
+  id,
+  name,
+  badge,
   isSelected,
   onSelect,
 }: DraggableTrayItemProps) {
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
-    id: item.id,
-  });
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id });
 
   return (
     <button
@@ -62,30 +86,35 @@ function DraggableTrayItem({
       type="button"
       {...listeners}
       {...attributes}
-      onClick={() => onSelect(item.id)}
+      onClick={() => onSelect(id)}
       aria-pressed={isSelected}
-      aria-label={`${item.name}. Drag onto the room or tap to choose a spot.`}
+      aria-label={`${name}. Drag onto the scene or tap to choose a spot.`}
       className={[
-        'touch-none flex min-h-[76px] min-w-[76px] flex-col items-center justify-center gap-1 rounded-2xl border-[2.5px] border-cocoa p-2 text-center transition-transform cursor-grab active:cursor-grabbing',
+        'touch-none relative flex min-h-[78px] min-w-[78px] flex-col items-center justify-center gap-1 rounded-2xl border-[2.5px] border-cocoa p-2 text-center transition-transform cursor-grab active:cursor-grabbing',
         isSelected
           ? 'bg-gold text-cocoa shadow-[0_3px_0_#4A2F27] -translate-y-0.5'
           : 'bg-cream text-cocoa shadow-[0_2px_0_#4A2F27] hover:bg-snow/70',
         isDragging ? 'opacity-35' : 'opacity-100',
       ].join(' ')}
     >
-      <DecorationArt id={item.id} className="h-11 w-11 pointer-events-none" />
-      <span className="max-w-[72px] truncate text-[11px] font-bold leading-tight">
-        {item.name}
+      {badge && (
+        <span className="absolute top-1 right-1 rounded-full bg-pine px-1.5 py-0.2 text-[9px] font-bold text-gold">
+          {badge}
+        </span>
+      )}
+      <PlaceableArt id={id} className="h-11 w-11 pointer-events-none" />
+      <span className="max-w-[74px] truncate text-[11px] font-bold leading-tight">
+        {name}
       </span>
     </button>
   );
 }
 
 interface DraggablePlacedItemProps {
-  id: DecorationId;
+  id: PlaceableId;
   isSelected: boolean;
   justPlaced: boolean;
-  onSelect: (id: DecorationId) => void;
+  onSelect: (id: PlaceableId) => void;
 }
 
 function DraggablePlacedItem({
@@ -94,10 +123,8 @@ function DraggablePlacedItem({
   justPlaced,
   onSelect,
 }: DraggablePlacedItemProps) {
-  const item = getDecorationById(id);
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
-    id,
-  });
+  const name = getPlaceableName(id);
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id });
 
   return (
     <button
@@ -110,7 +137,7 @@ function DraggablePlacedItem({
         onSelect(id);
       }}
       aria-pressed={isSelected}
-      aria-label={`${item.name} placed in room. Drag to move or tap to select.`}
+      aria-label={`${name} placed in scene. Drag to move or tap to select.`}
       className={[
         'touch-none relative flex h-full w-full items-center justify-center rounded-xl transition-transform cursor-grab active:cursor-grabbing',
         isSelected
@@ -120,7 +147,7 @@ function DraggablePlacedItem({
         isDragging ? 'opacity-25' : 'opacity-100',
       ].join(' ')}
     >
-      <DecorationArt
+      <PlaceableArt
         id={id}
         className="h-[92%] w-[92%] drop-shadow-[0_2px_0_rgba(74,47,39,0.55)] pointer-events-none"
       />
@@ -132,13 +159,17 @@ interface RoomGridCellProps {
   col: number;
   row: number;
   cellId: string;
-  placedId: DecorationId | null;
-  selectedId: DecorationId | null;
-  justPlacedId: DecorationId | null;
+  placedId: PlaceableId | null;
+  selectedId: PlaceableId | null;
+  justPlacedId: PlaceableId | null;
   isDraggingAny: boolean;
   onCellClick: (col: number, row: number) => void;
-  onItemSelect: (id: DecorationId) => void;
-  onCellKeyDown: (event: KeyboardEvent<HTMLButtonElement>, col: number, row: number) => void;
+  onItemSelect: (id: PlaceableId) => void;
+  onCellKeyDown: (
+    event: KeyboardEvent<HTMLButtonElement>,
+    col: number,
+    row: number,
+  ) => void;
   registerCellRef: (cellId: string, el: HTMLButtonElement | null) => void;
 }
 
@@ -193,7 +224,7 @@ function RoomGridCell({
           tabIndex={selectedId ? 0 : -1}
           aria-label={
             selectedId
-              ? `Place ${getDecorationById(selectedId).name} at ${spotLabel}${placedId ? ` (currently ${getDecorationById(placedId).name})` : ''}`
+              ? `Place ${getPlaceableName(selectedId)} at ${spotLabel}${placedId ? ` (currently ${getPlaceableName(placedId)})` : ''}`
               : spotLabel
           }
           className={[
@@ -204,11 +235,13 @@ function RoomGridCell({
           ].join(' ')}
         >
           {placedId && (
-            <DecorationArt
+            <PlaceableArt
               id={placedId}
               className={[
                 'h-[92%] w-[92%] drop-shadow-[0_2px_0_rgba(74,47,39,0.55)] pointer-events-none',
-                selectedId === placedId ? 'ring-3 ring-gold rounded-xl bg-cream/65' : '',
+                selectedId === placedId
+                  ? 'ring-3 ring-gold rounded-xl bg-cream/65'
+                  : '',
                 justPlacedId === placedId ? 'animate-pop' : '',
               ].join(' ')}
             />
@@ -220,17 +253,26 @@ function RoomGridCell({
 }
 
 export function CozyRoomBoard() {
-  const { state, placeDecoration, removeDecoration } = useAppState();
-  const [activeDragId, setActiveDragId] = useState<DecorationId | null>(null);
-  const [selectedId, setSelectedId] = useState<DecorationId | null>(null);
-  const [justPlacedId, setJustPlacedId] = useState<DecorationId | null>(null);
+  const { state, setActiveRoom, placeItem, removeItem } = useAppState();
+  const [trayTab, setTrayTab] = useState<TrayTab>(() =>
+    state.openedDoors.length > 0 ? 'advent' : 'furniture',
+  );
+  const [activeDragId, setActiveDragId] = useState<PlaceableId | null>(null);
+  const [selectedId, setSelectedId] = useState<PlaceableId | null>(null);
+  const [justPlacedId, setJustPlacedId] = useState<PlaceableId | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const cellRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 140, tolerance: 8 } }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 140, tolerance: 8 },
+    }),
   );
+
+  const activePlacements = state.roomLayouts[state.activeRoom];
+  const activeRoomMeta =
+    ROOMS.find((r) => r.id === state.activeRoom) ?? ROOMS[0];
 
   const unlockedDecorations = useMemo(
     () => getUnlockedDecorations(state.openedDoors),
@@ -238,22 +280,33 @@ export function CozyRoomBoard() {
   );
 
   const placedMap = useMemo(() => {
-    const map = new Map<string, DecorationId>();
-    for (const p of state.placements) {
-      map.set(`cell-${p.col}-${p.row}`, p.decorationId);
+    const map = new Map<string, PlaceableId>();
+    for (const p of activePlacements) {
+      map.set(`cell-${p.col}-${p.row}`, p.itemId);
     }
     return map;
-  }, [state.placements]);
+  }, [activePlacements]);
 
   const placedIds = useMemo(
-    () => new Set(state.placements.map((p) => p.decorationId)),
-    [state.placements],
+    () => new Set(activePlacements.map((p) => p.itemId)),
+    [activePlacements],
   );
 
-  const trayDecorations = useMemo(
+  const trayAdventItems = useMemo(
     () => unlockedDecorations.filter((item) => !placedIds.has(item.id)),
     [unlockedDecorations, placedIds],
   );
+
+  const trayFurnitureItems = useMemo(() => {
+    const available = FURNITURE_ITEMS.filter((item) => !placedIds.has(item.id));
+    // Show garden pieces first when outside in the garden, indoor pieces first inside
+    return [...available].sort((a, b) => {
+      const preferGarden = state.activeRoom === 'garden';
+      if (a.category === b.category) return 0;
+      if (preferGarden) return a.category === 'garden' ? -1 : 1;
+      return a.category === 'indoor' ? -1 : 1;
+    });
+  }, [placedIds, state.activeRoom]);
 
   const registerCellRef = useCallback(
     (cellId: string, el: HTMLButtonElement | null) => {
@@ -290,11 +343,11 @@ export function CozyRoomBoard() {
 
   function handleDragStart(event: DragStartEvent) {
     setSelectedId(null);
-    setActiveDragId(event.active.id as DecorationId);
+    setActiveDragId(event.active.id as PlaceableId);
   }
 
   function handleDragEnd(event: DragEndEvent) {
-    const draggedId = event.active.id as DecorationId;
+    const draggedId = event.active.id as PlaceableId;
     setActiveDragId(null);
 
     const overId = event.over?.id;
@@ -302,34 +355,34 @@ export function CozyRoomBoard() {
 
     if (overId === 'tray') {
       if (placedIds.has(draggedId)) {
-        removeDecoration(draggedId);
-        setAnnouncement(`${getDecorationById(draggedId).name} returned to tray.`);
+        removeItem(draggedId);
+        setAnnouncement(`${getPlaceableName(draggedId)} returned to tray.`);
       }
       return;
     }
 
     const coords = parseCellId(overId);
     if (coords) {
-      placeDecoration(draggedId, coords.col, coords.row);
+      placeItem(draggedId, coords.col, coords.row);
       setJustPlacedId(draggedId);
       setAnnouncement(
-        `Placed ${getDecorationById(draggedId).name} at row ${coords.row + 1}, column ${coords.col + 1}.`,
+        `Placed ${getPlaceableName(draggedId)} at row ${coords.row + 1}, column ${coords.col + 1}.`,
       );
     }
   }
 
-  function handleSelectItem(id: DecorationId) {
+  function handleSelectItem(id: PlaceableId) {
     if (selectedId === id) {
       setSelectedId(null);
       setAnnouncement('Selection cleared.');
       return;
     }
     setSelectedId(id);
-    const name = getDecorationById(id).name;
+    const name = getPlaceableName(id);
     setAnnouncement(
-      `Selected ${name}. Tap any room spot or use arrow keys and Enter to place.`,
+      `Selected ${name}. Tap any spot or use arrow keys and Enter to place.`,
     );
-    const existing = state.placements.find((p) => p.decorationId === id);
+    const existing = activePlacements.find((p) => p.itemId === id);
     const targetCellId = existing
       ? `cell-${existing.col}-${existing.row}`
       : 'cell-3-2';
@@ -340,8 +393,8 @@ export function CozyRoomBoard() {
 
   function handleCellClick(col: number, row: number) {
     if (!selectedId) return;
-    const name = getDecorationById(selectedId).name;
-    placeDecoration(selectedId, col, row);
+    const name = getPlaceableName(selectedId);
+    placeItem(selectedId, col, row);
     setJustPlacedId(selectedId);
     setSelectedId(null);
     setAnnouncement(`Placed ${name} at row ${row + 1}, column ${col + 1}.`);
@@ -368,7 +421,7 @@ export function CozyRoomBoard() {
     target?.focus();
   }
 
-  const selectedItem = selectedId ? getDecorationById(selectedId) : null;
+  const selectedName = selectedId ? getPlaceableName(selectedId) : null;
   const selectedIsPlaced = selectedId ? placedIds.has(selectedId) : false;
 
   return (
@@ -383,15 +436,58 @@ export function CozyRoomBoard() {
           {announcement}
         </p>
 
+        {/* Room & Garden Switcher */}
+        <div
+          role="tablist"
+          aria-label="Choose room or garden"
+          className="grid grid-cols-4 gap-2"
+        >
+          {ROOMS.map((room) => {
+            const active = state.activeRoom === room.id;
+            const count = state.roomLayouts[room.id].length;
+            return (
+              <button
+                key={room.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => {
+                  setSelectedId(null);
+                  setActiveRoom(room.id);
+                }}
+                className={[
+                  'diorama-btn flex flex-col items-center justify-center px-2 py-1.5 text-xs font-bold cursor-pointer',
+                  active
+                    ? 'bg-pine text-cream'
+                    : 'bg-cream text-cocoa hover:bg-snow',
+                ].join(' ')}
+              >
+                <span>{room.label}</span>
+                <span
+                  className={[
+                    'text-[10px]',
+                    active ? 'text-gold' : 'text-cocoa/70',
+                  ].join(' ')}
+                >
+                  {count} {count === 1 ? 'item' : 'items'}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
         {/* Selection / keyboard placement helper bar */}
-        {selectedItem && (
+        {selectedId && selectedName && (
           <div className="diorama-card bg-pine px-4 py-3 text-cream flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <DecorationArt id={selectedItem.id} className="h-9 w-9 shrink-0 rounded-lg bg-cream p-0.5" />
+              <PlaceableArt
+                id={selectedId}
+                className="h-9 w-9 shrink-0 rounded-lg bg-cream p-0.5"
+              />
               <div className="text-sm">
-                <p className="font-bold text-gold">Placing {selectedItem.name}</p>
+                <p className="font-bold text-gold">Placing {selectedName}</p>
                 <p className="text-cream/90">
-                  Tap a room spot (or use Arrow keys + Enter).
+                  Tap a spot in {activeRoomMeta.label} (or Arrow keys + Enter).
                 </p>
               </div>
             </div>
@@ -400,9 +496,9 @@ export function CozyRoomBoard() {
                 <button
                   type="button"
                   onClick={() => {
-                    removeDecoration(selectedItem.id);
+                    removeItem(selectedId);
                     setSelectedId(null);
-                    setAnnouncement(`${selectedItem.name} returned to tray.`);
+                    setAnnouncement(`${selectedName} returned to tray.`);
                   }}
                   className="diorama-btn bg-cranberry px-3.5 py-1.5 text-sm font-bold text-white cursor-pointer"
                 >
@@ -420,14 +516,18 @@ export function CozyRoomBoard() {
           </div>
         )}
 
-        {/* Cozy Room SVG + 7x5 snapping grid */}
+        {/* Active Room / Garden SVG + 7x5 snapping grid */}
         <div className="diorama-card relative overflow-hidden bg-cream">
+          <div className="flex items-center justify-between border-b-2 border-cocoa bg-snow/80 px-3.5 py-1.5 text-xs font-bold text-pine">
+            <span>{activeRoomMeta.title}</span>
+            <span className="text-cocoa/80">{activePlacements.length} placed</span>
+          </div>
           <div className="relative aspect-[7/5] w-full">
-            <RoomSceneSvg />
+            <RoomSceneSvg room={state.activeRoom} cosmetics={state.cosmetics} />
 
             <div
               role="group"
-              aria-label="Cozy room decoration grid"
+              aria-label={`${activeRoomMeta.title} decoration grid`}
               className="absolute inset-0 grid grid-cols-7 grid-rows-5 p-1"
             >
               {GRID_CELLS.map(({ col, row, id }) => (
@@ -450,29 +550,91 @@ export function CozyRoomBoard() {
           </div>
         </div>
 
-        {/* Decoration Tray */}
+        {/* Home Style & Cosmetics customizer */}
+        <CosmeticsDrawer />
+
+        {/* Dual-tab Decoration & Furniture Tray */}
         <section
           ref={setTrayRef}
-          aria-label="Decoration tray"
+          aria-label="Decoration and furniture tray"
           className={[
             'diorama-card p-4 transition-colors',
             isOverTray ? 'bg-gold/35' : 'bg-snow',
           ].join(' ')}
         >
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-[20px] font-semibold text-pine">
-              Decoration Tray
-            </h2>
-            <span className="text-sm font-bold text-cocoa">
-              {state.placements.length} placed · {trayDecorations.length} ready
-            </span>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div role="tablist" aria-label="Tray categories" className="flex gap-2">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={trayTab === 'furniture'}
+                onClick={() => setTrayTab('furniture')}
+                className={[
+                  'diorama-btn px-3.5 py-1.5 text-xs font-bold cursor-pointer',
+                  trayTab === 'furniture'
+                    ? 'bg-pine text-cream'
+                    : 'bg-cream text-cocoa',
+                ].join(' ')}
+              >
+                Furniture &amp; Garden ({trayFurnitureItems.length})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={trayTab === 'advent'}
+                onClick={() => setTrayTab('advent')}
+                className={[
+                  'diorama-btn px-3.5 py-1.5 text-xs font-bold cursor-pointer',
+                  trayTab === 'advent'
+                    ? 'bg-pine text-cream'
+                    : 'bg-cream text-cocoa',
+                ].join(' ')}
+              >
+                Advent Keepsakes ({trayAdventItems.length})
+              </button>
+            </div>
+
+            <Link
+              to="/collection"
+              className="text-xs font-bold text-pine underline min-h-[44px] inline-flex items-center px-1"
+            >
+              View Collection
+            </Link>
           </div>
 
-          {unlockedDecorations.length === 0 ? (
+          {trayTab === 'furniture' ? (
+            trayFurnitureItems.length === 0 ? (
+              <p className="mt-3 rounded-xl border-2 border-dashed border-cocoa/40 bg-cream/85 px-4 py-3 text-sm text-cocoa">
+                Every furniture &amp; garden piece is placed in {activeRoomMeta.label}!
+                Drag an item here (or tap it) to pack it away.
+              </p>
+            ) : (
+              <>
+                <p className="mt-2 text-xs text-cocoa/85">
+                  Drag furniture or garden decor into any room, or tap to pick a spot.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2.5">
+                  {trayFurnitureItems.map((item) => (
+                    <DraggableTrayItem
+                      key={item.id}
+                      id={item.id}
+                      name={item.name}
+                      badge={item.category === 'garden' ? 'Yard' : undefined}
+                      isSelected={selectedId === item.id}
+                      onSelect={handleSelectItem}
+                    />
+                  ))}
+                </div>
+              </>
+            )
+          ) : unlockedDecorations.length === 0 ? (
             <div className="mt-3 rounded-xl border-2 border-dashed border-cocoa/45 bg-cream p-5 text-center">
-              <p className="font-bold text-pine">Your tray is waiting for its first keepsake!</p>
+              <p className="font-bold text-pine">
+                No advent keepsakes unwrapped yet!
+              </p>
               <p className="mt-1 text-sm text-cocoa">
-                Open doors in the Advent calendar to earn cozy decorations for your room.
+                Open doors in the Advent calendar to earn 24 special decorations—or
+                furnish your rooms right now with the Furniture &amp; Garden tab.
               </p>
               <Link
                 to="/advent"
@@ -481,22 +643,23 @@ export function CozyRoomBoard() {
                 Go to Advent Calendar
               </Link>
             </div>
-          ) : trayDecorations.length === 0 ? (
+          ) : trayAdventItems.length === 0 ? (
             <p className="mt-3 rounded-xl border-2 border-dashed border-cocoa/40 bg-cream/85 px-4 py-3 text-sm text-cocoa">
               {isOverTray
-                ? 'Release to pack this decoration back into your tray.'
-                : 'Every unlocked decoration is in your room! Drag any item here (or tap it) to pack it away or move it.'}
+                ? 'Release to pack this item back into your tray.'
+                : `All unlocked keepsakes are already placed in ${activeRoomMeta.label}! Switch rooms above to decorate another scene too.`}
             </p>
           ) : (
             <>
-              <p className="mt-1 text-sm text-cocoa/85">
-                Drag an item onto the room, or tap it to pick a spot.
+              <p className="mt-2 text-xs text-cocoa/85">
+                Drag an advent keepsake onto {activeRoomMeta.label}, or tap to pick a spot.
               </p>
               <div className="mt-3 flex flex-wrap gap-2.5">
-                {trayDecorations.map((item) => (
+                {trayAdventItems.map((item) => (
                   <DraggableTrayItem
                     key={item.id}
-                    item={item}
+                    id={item.id}
+                    name={item.name}
                     isSelected={selectedId === item.id}
                     onSelect={handleSelectItem}
                   />
@@ -510,7 +673,7 @@ export function CozyRoomBoard() {
       <DragOverlay dropAnimation={null}>
         {activeDragId ? (
           <div className="flex h-16 w-16 items-center justify-center rounded-2xl border-[2.5px] border-cocoa bg-cream/95 shadow-[0_4px_0_#4A2F27]">
-            <DecorationArt id={activeDragId} className="h-14 w-14" />
+            <PlaceableArt id={activeDragId} className="h-14 w-14" />
           </div>
         ) : null}
       </DragOverlay>

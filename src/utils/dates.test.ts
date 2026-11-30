@@ -3,6 +3,7 @@ import {
   getChristmasCountdown,
   getDoorStatus,
   getDoorUnlockDate,
+  getNewYearCountdown,
   isDoorUnlocked,
 } from './dates';
 
@@ -108,5 +109,38 @@ describe('Christmas countdown logic', () => {
     expect(countdown.phase).toBe('before-christmas');
     expect(countdown.year).toBe(2027);
     expect(countdown.days).toBe(358);
+  });
+});
+
+describe('New Year countdown logic', () => {
+  it('counts down days and hours from Dec 26 to Jan 1 of next year', () => {
+    const dec26Noon = new Date(2026, 11, 26, 12, 0, 0);
+    expect(getNewYearCountdown(dec26Noon)).toEqual({
+      isNewYearsDay: false,
+      targetYear: 2027,
+      days: 5,
+      hours: 12,
+      minutes: 0,
+    });
+
+    const dec31Late = new Date(2026, 11, 31, 23, 25, 0);
+    expect(getNewYearCountdown(dec31Late)).toEqual({
+      isNewYearsDay: false,
+      targetYear: 2027,
+      days: 0,
+      hours: 0,
+      minutes: 35,
+    });
+  });
+
+  it('detects New Years Day on January 1', () => {
+    const jan1 = new Date(2027, 0, 1, 9, 15, 0);
+    expect(getNewYearCountdown(jan1)).toEqual({
+      isNewYearsDay: true,
+      targetYear: 2027,
+      days: 0,
+      hours: 0,
+      minutes: 0,
+    });
   });
 });

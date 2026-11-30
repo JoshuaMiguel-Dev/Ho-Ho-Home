@@ -7,13 +7,16 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { userNameSchema } from '../schemas/storage';
+import { giftInputSchema, MAX_GIFTS, userNameSchema } from '../schemas/storage';
 import {
   ROOM_GRID_COLS,
   ROOM_GRID_ROWS,
   type AppState,
-  type DecorationId,
   type DoorDay,
+  type GiftItem,
+  type PlaceableId,
+  type RoomCosmetics,
+  type RoomId,
   type UserSettings,
 } from '../types/app';
 import { isDoorUnlocked } from '../utils/dates';
@@ -38,8 +41,13 @@ interface AppStateContextValue {
   dismissSaveError: () => void;
   setName: (rawName: string) => ActionResult;
   openDoor: (day: DoorDay) => boolean;
-  placeDecoration: (decorationId: DecorationId, col: number, row: number) => void;
-  removeDecoration: (decorationId: DecorationId) => void;
+  setActiveRoom: (room: RoomId) => void;
+  placeItem: (itemId: PlaceableId, col: number, row: number) => void;
+  removeItem: (itemId: PlaceableId) => void;
+  updateCosmetics: (partial: Partial<RoomCosmetics>) => void;
+  addGift: (input: { person: string; idea: string; budget: number }) => ActionResult;
+  toggleGiftBought: (giftId: string) => void;
+  deleteGift: (giftId: string) => void;
   updateSettings: (partial: Partial<UserSettings>) => void;
   replaceState: (nextState: AppState) => ActionResult;
   resetAll: () => void;
@@ -65,6 +73,13 @@ function parseLocalDateInput(value: string | null): Date | null {
     return null;
   }
   return parsed;
+}
+
+function createGiftId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return `gift-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
 export function AppStateProvider({ children }: { children: ReactNode }) {
@@ -133,34 +148,41 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     [commitState, now],
   );
 
-  const placeDecoration = useCallback(
-    (decorationId: DecorationId, col: number, row: number) => {
+  const setActiveRoom = useCallback(
+    (room: RoomId) => {
+      commitState((prev) =>
+        prev.activeRoom === room ? prev : { ...prev, activeRoom: room },
+      );
+    },
+    [commitState],
+  );
+
+  const placeItem = useCallback(
+    (itemId: PlaceableId, col: number, row: number) => {
       const safeCol = Math.max(0, Math.min(ROOM_GRID_COLS - 1, Math.round(col)));
       const safeRow = Math.max(0, Math.min(ROOM_GRID_ROWS - 1, Math.round(row)));
 
       commitState((prev) => {
-        const existingItem = prev.placements.find(
-          (item) => item.decorationId === decorationId,
-        );
-        const occupant = prev.placements.find(
+        const room = prev.activeRoom;
+        const current = prev.roomLayouts[room];
+        const existingItem = current.find((item) => item.itemId === itemId);
+        const occupant = current.find(
           (item) =>
             item.col === safeCol &&
             item.row === safeRow &&
-            item.decorationId !== decorationId,
+            item.itemId !== itemId,
         );
 
-        const nextPlacements = prev.placements.filter(
+        const nextRoomItems = current.filter(
           (item) =>
-            item.decorationId !== decorationId &&
-            item.decorationId !== occupant?.decorationId,
+            item.itemId !== itemId && item.itemId !== occupant?.itemId,
         );
 
-        nextPlacements.push({ decorationId, col: safeCol, row: safeRow });
+        nextRoomItems.push({ itemId, col: safeCol, row: safeRow });
 
-        // If moving onto an occupied spot, swap the previous occupant to the old spot
         if (occupant && existingItem) {
-          nextPlacements.push({
-            decorationId: occupant.decorationId,
+          nextRoomItems.push({
+            itemId: occupant.itemId,
             col: existingItem.col,
             row: existingItem.row,
           });
@@ -168,20 +190,93 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
 
         return {
           ...prev,
-          placements: nextPlacements,
+          roomLayouts: {
+            ...prev.roomLayouts,
+            [room]: nextRoomItems,
+          },
         };
       });
     },
     [commitState],
   );
 
-  const removeDecoration = useCallback(
-    (decorationId: DecorationId) => {
+  const removeItem = useCallback(
+    (itemId: PlaceableId) => {
+      commitState((prev) => {
+        const room = prev.activeRoom;
+        return {
+          ...prev,
+          roomLayouts: {
+            ...prev.roomLayouts,
+            [room]: prev.roomLayouts[room].filter(
+              (item) => item.itemId !== itemId,
+            ),
+          },
+        };
+      });
+    },
+    [commitState],
+  );
+
+  const updateCosmetics = useCallback(
+    (partial: Partial<RoomCosmetics>) => {
       commitState((prev) => ({
         ...prev,
-        placements: prev.placements.filter(
-          (item) => item.decorationId !== decorationId,
+        cosmetics: { ...prev.cosmetics, ...partial },
+      }));
+    },
+    [commitState],
+  );
+
+  const addGift = useCallback(
+    (input: { person: string; idea: string; budget: number }): ActionResult => {
+      if (state.gifts.length >= MAX_GIFTS) {
+        return {
+          ok: false,
+          error: `You can store up to ${MAX_GIFTS} gifts in your list.`,
+        };
+      }
+      const parsed = giftInputSchema.safeParse(input);
+      if (!parsed.success) {
+        return {
+          ok: false,
+          error:
+            parsed.error.issues[0]?.message ?? 'Please check the gift details.',
+        };
+      }
+      const newGift: GiftItem = {
+        id: createGiftId(),
+        person: parsed.data.person,
+        idea: parsed.data.idea,
+        budget: Math.round(parsed.data.budget * 100) / 100,
+        bought: false,
+      };
+      commitState((prev) => ({
+        ...prev,
+        gifts: [newGift, ...prev.gifts],
+      }));
+      return { ok: true };
+    },
+    [commitState, state.gifts.length],
+  );
+
+  const toggleGiftBought = useCallback(
+    (giftId: string) => {
+      commitState((prev) => ({
+        ...prev,
+        gifts: prev.gifts.map((gift) =>
+          gift.id === giftId ? { ...gift, bought: !gift.bought } : gift,
         ),
+      }));
+    },
+    [commitState],
+  );
+
+  const deleteGift = useCallback(
+    (giftId: string) => {
+      commitState((prev) => ({
+        ...prev,
+        gifts: prev.gifts.filter((gift) => gift.id !== giftId),
       }));
     },
     [commitState],
@@ -231,8 +326,13 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       dismissSaveError: () => setSaveError(null),
       setName,
       openDoor,
-      placeDecoration,
-      removeDecoration,
+      setActiveRoom,
+      placeItem,
+      removeItem,
+      updateCosmetics,
+      addGift,
+      toggleGiftBought,
+      deleteGift,
       updateSettings,
       replaceState,
       resetAll,
@@ -246,8 +346,13 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       saveError,
       setName,
       openDoor,
-      placeDecoration,
-      removeDecoration,
+      setActiveRoom,
+      placeItem,
+      removeItem,
+      updateCosmetics,
+      addGift,
+      toggleGiftBought,
+      deleteGift,
       updateSettings,
       replaceState,
       resetAll,

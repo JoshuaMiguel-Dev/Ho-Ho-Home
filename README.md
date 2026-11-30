@@ -1,22 +1,23 @@
 # Ho Ho Home
 
-A cozy, local-first Christmas web app and advent calendar for friends. Each day from December 1 to December 24, open one advent door to unwrap an original kawaii decoration and a warm note, then arrange your keepsakes inside your own holiday room.
+A cozy, local-first Christmas web app and advent calendar for friends. Open one advent door a day from December 1 to December 24, furnish multiple rooms and a snowy garden, customize home cosmetics, make downloadable holiday cards, and track your gift list—all privately on your own device.
 
 ## Features
 - **Personal Welcome:** Enter your name (1–20 characters) on first launch for a warm greeting (`Welcome home, [name]!`).
-- **Cozy SVG Room & Snapping Grid:** Original storybook-kawaii room with a snowy window, fireplace, rug, and bare pine tree. Drag items with touch or mouse (`@dnd-kit/core`), or tap/use Arrow keys + Enter to place items on the `7×5` grid with autosave.
-- **24-Day Advent Calendar:** Doors 1–24 unlock on December 1–24 in your local time zone, support catch-up on past days, and each reveal one original SVG decoration plus a short warm message.
-- **Christmas Countdown:** Live days and hours until December 25, a festive Christmas Day greeting, and a calm "See you next Christmas" state from December 26–31.
-- **Decoration Collection:** Browse every collected keepsake and preview locked items as silhouettes.
-- **Gentle Snowfall:** Lightweight canvas snow that respects `prefers-reduced-motion` and includes an on/off toggle.
-- **Backup & Reset:** Export and import your progress as a Zod-validated JSON file (`64 KB` max) or reset everything by typing `RESET`.
-- **Offline PWA:** Installable on Android Chrome and iPhone Safari with an in-app update prompt and install guide.
+- **Multiple Rooms & Snowy Garden:** Switch between **Cozy Living Room**, **Attic Loft Bedroom**, **Baking Kitchen**, and **Snowy Front Garden**—each with its own independent `7×5` autosaved layout.
+- **Furniture, Garden & Home Cosmetics:** Place 12 original indoor & garden furniture pieces right away, and customize wallpaper, tree finish, window/garden sky mood, and cat mascot headgear.
+- **24-Day Advent Calendar & Collection:** Doors 1–24 unlock on December 1–24 in your local time zone with catch-up support, original warm notes, 24 kawaii SVG decorations, and locked silhouettes in the Collection view.
+- **Christmas & New Year Countdowns:** Live countdown to Dec 25, festive Christmas Day greeting, and Dec 26–31 "See you next Christmas" + New Year countdown (plus a Jan 1 greeting).
+- **Christmas Card Maker:** Pick any of your decorated rooms or garden, customize frame color and message, and download a crisp PNG card client-side via `<canvas>`.
+- **Gift List:** Track person, gift idea, budget, bought status, and live totals—Zod-validated and saved locally.
+- **Cozy Ambient Sound & Gentle Snowfall:** Soft Web Audio API hearth warmth + winter music-box chimes (zero external audio files) and low-CPU canvas snow respecting `prefers-reduced-motion`.
+- **Backup, Migration & Offline PWA:** Versioned `localStorage` (v2 with automatic v1 → v2 migration), Zod-validated JSON export/import (`64 KB` max), `RESET` confirmation, offline service worker with update prompt, and Android/iOS install guide.
 
 ## Tech Stack
 - **Frontend:** React 19, Vite, TypeScript, Tailwind CSS v4, React Router
-- **Drag & Drop:** `@dnd-kit/core` (touch + pointer) plus tap/keyboard grid placement
-- **Dates & Validation:** `date-fns` (local calendar dates) and `zod` (versioned `localStorage` & import validation)
-- **PWA & Fonts:** `vite-plugin-pwa` (prompt mode) and self-hosted `@fontsource/fredoka` + `@fontsource/dm-sans` (zero external font requests)
+- **Drag & Drop:** `@dnd-kit/core` (touch + pointer) plus tap/Arrow-key keyboard grid placement
+- **Dates, Validation & Audio:** `date-fns`, `zod`, Web Audio API, HTML5 Canvas
+- **PWA & Fonts:** `vite-plugin-pwa` (prompt mode) and self-hosted `@fontsource/fredoka` + `@fontsource/dm-sans`
 - **Testing:** Vitest
 
 ## Local Development
@@ -25,17 +26,17 @@ npm install
 npm run dev
 ```
 
-Run tests and inspect the production PWA build locally:
+Run tests and preview the production PWA build locally:
 ```bash
 npm test
 npm run build
 npm run preview
 ```
 
-In development (`npm run dev`), Settings includes a collapsible **Dev Tools: Time-Travel Clock** to test any December date, Christmas Day, or year rollover. It is stripped out of production builds.
+In development (`npm run dev`), Settings includes a collapsible **Dev Tools: Time-Travel Clock** to test any December date, Christmas Day, New Year countdown, or year rollover. It is stripped out of production builds.
 
 ## Privacy
-All of your progress (name, opened doors, room layout, and settings) is stored only in `localStorage` in this browser on this device. There are no accounts, no backend, no analytics, and no tracking. Clearing your browser data deletes your progress; use **Settings → Export JSON Backup** to keep a backup copy.
+All of your progress (name, opened doors, room & garden layouts, cosmetics, gift list, and settings) is stored only in `localStorage` in this browser on this device. There are no accounts, no backend, no analytics, and no tracking. Clearing your browser data deletes your progress; use **Settings → Export JSON Backup** to keep a backup copy.
 
 ## Live Link & Screenshots
 *To be added after deployment.*

@@ -17,10 +17,10 @@ export function CollectionPage() {
     () => new Set(state.openedDoors),
     [state.openedDoors],
   );
-  const placedSet = useMemo(
-    () => new Set(state.placements.map((p) => p.decorationId)),
-    [state.placements],
-  );
+  const placedSet = useMemo(() => {
+    const allPlaced = Object.values(state.roomLayouts).flat();
+    return new Set(allPlaced.map((p) => p.itemId));
+  }, [state.roomLayouts]);
 
   const collectedCount = openedSet.size;
   const lockedCount = DECORATIONS.length - collectedCount;

@@ -3,12 +3,17 @@ import { Link } from 'react-router-dom';
 import { DecorationArt } from '../art/DecorationArt';
 import { DECORATIONS } from '../content/decorations';
 import { useAppState } from '../context/AppStateContext';
-import { getChristmasCountdown, getDoorStatus } from '../utils/dates';
+import {
+  getChristmasCountdown,
+  getDoorStatus,
+  getNewYearCountdown,
+} from '../utils/dates';
 import { SparkleIcon } from './NavIcons';
 
 export function CountdownBanner() {
   const { state, now } = useAppState();
   const countdown = useMemo(() => getChristmasCountdown(now), [now]);
+  const newYear = useMemo(() => getNewYearCountdown(now), [now]);
 
   const readyDoorCount = useMemo(
     () =>
@@ -46,18 +51,25 @@ export function CountdownBanner() {
   }
 
   if (countdown.phase === 'after-christmas') {
+    const newYearText =
+      newYear.days === 0 && newYear.hours === 0
+        ? newYear.minutes <= 1
+          ? 'Almost midnight!'
+          : `${newYear.minutes} min to ${newYear.targetYear}`
+        : `${newYear.days}d ${newYear.hours}h until ${newYear.targetYear}`;
+
     return (
       <section
-        aria-label="After Christmas greeting"
-        className="diorama-card bg-snow p-5 text-cocoa"
+        aria-label="After Christmas and New Year countdown"
+        className="diorama-card bg-snow p-5 text-cocoa space-y-3"
       >
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-[22px] font-semibold text-pine">
               See you next Christmas!
             </h2>
             <p className="mt-1 text-sm text-cocoa">
-              Your cozy room stays right here all winter.{' '}
+              Your cozy rooms and garden stay right here all winter.{' '}
               {readyDoorCount > 0
                 ? `You still have ${readyDoorCount} unopened advent ${readyDoorCount === 1 ? 'door' : 'doors'} to catch up on.`
                 : 'Thanks for decorating along this season.'}
@@ -71,6 +83,16 @@ export function CountdownBanner() {
               Open {readyDoorCount}
             </Link>
           )}
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border-2 border-cocoa bg-pine px-4 py-2.5 text-cream">
+          <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-gold">
+            <SparkleIcon className="h-4 w-4" />
+            <span>New Year Countdown</span>
+          </span>
+          <span className="font-display text-lg font-semibold text-cream">
+            {newYearText}
+          </span>
         </div>
       </section>
     );
@@ -86,8 +108,15 @@ export function CountdownBanner() {
   return (
     <section
       aria-label="Countdown to Christmas"
-      className="diorama-card bg-pine p-4 sm:p-5 text-cream"
+      className="diorama-card bg-pine p-4 sm:p-5 text-cream space-y-3"
     >
+      {newYear.isNewYearsDay && (
+        <div className="inline-flex items-center gap-1.5 rounded-full bg-cranberry px-3 py-1 text-xs font-bold text-white border border-cocoa">
+          <SparkleIcon className="h-3.5 w-3.5 text-gold" />
+          <span>Happy New Year {newYear.targetYear}, {state.name}!</span>
+        </div>
+      )}
+
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-xs font-bold uppercase tracking-wider text-gold">

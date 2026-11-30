@@ -216,7 +216,7 @@ export function SettingsPage() {
               Cozy ambient sound
             </p>
             <p className="text-sm text-cocoa/80">
-              Coming soon in Phase 2—your preference will be saved for when it arrives.
+              Soft synthesized hearth warmth &amp; winter chimes (Web Audio API, 100% local).
             </p>
           </div>
           <button
