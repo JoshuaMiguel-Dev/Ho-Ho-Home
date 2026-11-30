@@ -10,7 +10,7 @@
   - Daily living/motivation notes with waiting notification pop-up + 7-bulb Christmas Light Streak unlocking the Starlight Bundle (Aurora Globe, Aurora Sky, Starlight Cat Wings).
 
 ## Current Task
-- All features complete on localhost (`npm run dev` active). Ready for Final Stage (`"start deployment"`).
+- Final Stage: Deployment — pre-push checks, GitHub push (`JoshuaMiguel-Dev/Ho-Ho-Home`), and Vercel deployment.
 
 ## Decisions
 - `STORAGE_VERSION = 3` automatically migrates both `v1` and `v2` saves/backups cleanly.
