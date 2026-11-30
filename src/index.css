@@ -116,6 +116,53 @@
   animation: hearth-flicker 2.4s ease-in-out infinite;
 }
 
+@keyframes cat-tail-wag {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}
+
+.cat-tail {
+  transform-origin: 24px 56px;
+  animation: cat-tail-wag 2.2s ease-in-out infinite;
+}
+
+@keyframes cat-paw-step {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.cat-paw-front {
+  animation: cat-paw-step 260ms ease-in-out infinite;
+}
+
+.cat-paw-back {
+  animation: cat-paw-step 260ms ease-in-out 130ms infinite;
+}
+
+@keyframes gentle-nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+.animate-nudge {
+  animation: gentle-nudge 1.9s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

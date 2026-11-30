@@ -1,27 +1,34 @@
 import { z } from 'zod';
 import { DECORATIONS } from '../content/decorations';
 import {
+  CAT_COAT_IDS,
   CAT_HAT_IDS,
+  CAT_OUTFIT_IDS,
+  CAT_PERSONALITY_IDS,
   DECORATION_IDS,
   PLACEABLE_IDS,
   ROOM_GRID_COLS,
   ROOM_GRID_ROWS,
   ROOM_IDS,
   SKY_MOOD_IDS,
+  SPECIAL_REWARD_IDS,
   STORAGE_VERSION,
   TREE_STYLE_IDS,
   WALLPAPER_IDS,
   type AppState,
+  type CompanionCatState,
   type DecorationId,
   type DoorDay,
   type PlacedItem,
   type RoomCosmetics,
   type RoomLayouts,
+  type StreakState,
 } from '../types/app';
 
 export const MAX_IMPORT_BYTES = 64 * 1024; // 64 KB
 export const MIN_NAME_LENGTH = 1;
 export const MAX_NAME_LENGTH = 20;
+export const MAX_CAT_NAME_LENGTH = 16;
 export const MAX_GIFTS = 100;
 export const MAX_GIFT_BUDGET = 100_000;
 
@@ -30,12 +37,20 @@ const DECORATION_DAY_MAP = new Map<DecorationId, DoorDay>(
 );
 
 const DECORATION_ID_SET = new Set<string>(DECORATION_IDS);
+const SPECIAL_REWARD_SET = new Set<string>(SPECIAL_REWARD_IDS);
+const ISO_DATE_KEY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
 export const userNameSchema = z
   .string()
   .trim()
   .min(MIN_NAME_LENGTH, 'Please enter a name (1 to 20 characters).')
   .max(MAX_NAME_LENGTH, 'Name must be 20 characters or fewer.');
+
+export const catNameSchema = z
+  .string()
+  .trim()
+  .min(1, 'Please give your cat a name (1 to 16 characters).')
+  .max(MAX_CAT_NAME_LENGTH, 'Cat name must be 16 characters or fewer.');
 
 export const decorationIdSchema = z.enum(DECORATION_IDS);
 export const placeableIdSchema = z.enum(PLACEABLE_IDS);
@@ -90,6 +105,30 @@ export const roomCosmeticsSchema: z.ZodType<RoomCosmetics> = z
   })
   .strict();
 
+export const companionCatSchema: z.ZodType<CompanionCatState> = z
+  .object({
+    name: catNameSchema,
+    coat: z.enum(CAT_COAT_IDS),
+    hat: z.enum(CAT_HAT_IDS),
+    outfit: z.enum(CAT_OUTFIT_IDS),
+    personality: z.enum(CAT_PERSONALITY_IDS),
+    petCount: z.number().int().min(0).max(1_000_000),
+  })
+  .strict();
+
+export const streakStateSchema: z.ZodType<StreakState> = z
+  .object({
+    litDates: z
+      .array(z.string().regex(ISO_DATE_KEY_REGEX))
+      .max(400)
+      .refine((dates) => new Set(dates).size === dates.length, {
+        message: 'Streak dates must be unique.',
+      }),
+    lastOpenedNoteDate: z.string().regex(ISO_DATE_KEY_REGEX).nullable(),
+    rewardClaimed: z.boolean(),
+  })
+  .strict();
+
 export const giftInputSchema = z
   .object({
     person: z
@@ -127,19 +166,21 @@ export const userSettingsSchema = z
   })
   .strict();
 
-function allPlacedDecorationsUnlocked(
+function allPlacedItemsAllowed(
   openedDoors: readonly DoorDay[],
+  rewardUnlocked: boolean,
   placements: readonly PlacedItem[],
 ): boolean {
   const openedSet = new Set(openedDoors);
   return placements.every((item) => {
+    if (SPECIAL_REWARD_SET.has(item.itemId)) return rewardUnlocked;
     if (!DECORATION_ID_SET.has(item.itemId)) return true;
     const requiredDay = DECORATION_DAY_MAP.get(item.itemId as DecorationId);
     return requiredDay !== undefined && openedSet.has(requiredDay);
   });
 }
 
-export const appStateV2Schema: z.ZodType<AppState> = z
+export const appStateV3Schema: z.ZodType<AppState> = z
   .object({
     version: z.literal(STORAGE_VERSION),
     name: userNameSchema.nullable(),
@@ -152,6 +193,8 @@ export const appStateV2Schema: z.ZodType<AppState> = z
     activeRoom: roomIdSchema,
     roomLayouts: roomLayoutsSchema,
     cosmetics: roomCosmeticsSchema,
+    cat: companionCatSchema,
+    streak: streakStateSchema,
     gifts: z
       .array(giftItemSchema)
       .max(MAX_GIFTS)
@@ -163,25 +206,56 @@ export const appStateV2Schema: z.ZodType<AppState> = z
   })
   .strict()
   .refine(
-    (state) =>
-      ROOM_IDS.every((roomId) =>
-        allPlacedDecorationsUnlocked(state.openedDoors, state.roomLayouts[roomId]),
-      ),
+    (state) => {
+      const rewardUnlocked =
+        state.streak.rewardClaimed || state.streak.litDates.length >= 7;
+      return ROOM_IDS.every((roomId) =>
+        allPlacedItemsAllowed(
+          state.openedDoors,
+          rewardUnlocked,
+          state.roomLayouts[roomId],
+        ),
+      );
+    },
     {
-      message: 'Placed advent decorations must belong to opened doors.',
+      message: 'Placed decorations must be unlocked first.',
     },
   );
 
-// Legacy v1 schema for automatic migration to v2
-const legacyV1PlacementSchema = z
+// Legacy v2 schema for seamless migration to v3
+const legacyV2Schema = z
   .object({
-    decorationId: decorationIdSchema,
-    col: z.number().int().min(0).max(ROOM_GRID_COLS - 1),
-    row: z.number().int().min(0).max(ROOM_GRID_ROWS - 1),
+    version: z.literal(2),
+    name: userNameSchema.nullable(),
+    openedDoors: z
+      .array(doorDaySchema)
+      .max(24)
+      .refine((days) => new Set(days).size === days.length),
+    activeRoom: roomIdSchema,
+    roomLayouts: roomLayoutsSchema,
+    cosmetics: z
+      .object({
+        wallpaper: z.enum(WALLPAPER_IDS),
+        treeStyle: z.enum(TREE_STYLE_IDS),
+        skyMood: z.enum(['twilight-snow', 'starry-night', 'morning-frost']),
+        catHat: z.enum(['santa', 'reindeer-beanie', 'gold-crown', 'cozy-scarf']),
+      })
+      .strict(),
+    gifts: z.array(giftItemSchema).max(MAX_GIFTS),
+    settings: userSettingsSchema,
   })
   .strict();
 
-const appStateV1Schema = z
+// Legacy v1 schema for seamless migration to v3
+const legacyV1PlacementSchema = z
+  .object({
+    decorationId: decorationIdSchema,
+    col: z.number().int().min(0).max(6),
+    row: z.number().int().min(0).max(4),
+  })
+  .strict();
+
+const legacyV1Schema = z
   .object({
     version: z.literal(1),
     name: userNameSchema.nullable(),
@@ -220,6 +294,25 @@ export function defaultCosmetics(): RoomCosmetics {
   };
 }
 
+export function defaultCompanionCat(): CompanionCatState {
+  return {
+    name: 'Mochi',
+    coat: 'cream',
+    hat: 'santa',
+    outfit: 'cranberry-scarf',
+    personality: 'playful',
+    petCount: 0,
+  };
+}
+
+export function defaultStreakState(): StreakState {
+  return {
+    litDates: [],
+    lastOpenedNoteDate: null,
+    rewardClaimed: false,
+  };
+}
+
 export function defaultRoomLayouts(): RoomLayouts {
   return {
     living: [],
@@ -230,20 +323,42 @@ export function defaultRoomLayouts(): RoomLayouts {
 }
 
 /**
- * Validates either current v2 state or legacy v1 state,
- * migrating v1 saves/backups seamlessly into v2.
+ * Validates v3 state or migrates legacy v2 / v1 saves & backups into v3.
  */
 export function parseAndMigrateAppState(
   input: unknown,
 ): { success: true; data: AppState; migrated: boolean } | { success: false } {
-  const v2 = appStateV2Schema.safeParse(input);
-  if (v2.success) {
-    return { success: true, data: v2.data, migrated: false };
+  const v3 = appStateV3Schema.safeParse(input);
+  if (v3.success) {
+    return { success: true, data: v3.data, migrated: false };
   }
 
-  const v1 = appStateV1Schema.safeParse(input);
+  const v2 = legacyV2Schema.safeParse(input);
+  if (v2.success) {
+    const migrated: AppState = {
+      version: STORAGE_VERSION,
+      name: v2.data.name,
+      openedDoors: v2.data.openedDoors,
+      activeRoom: v2.data.activeRoom,
+      roomLayouts: v2.data.roomLayouts,
+      cosmetics: v2.data.cosmetics,
+      cat: {
+        ...defaultCompanionCat(),
+        hat: v2.data.cosmetics.catHat,
+      },
+      streak: defaultStreakState(),
+      gifts: v2.data.gifts,
+      settings: v2.data.settings,
+    };
+    const checked = appStateV3Schema.safeParse(migrated);
+    if (checked.success) {
+      return { success: true, data: checked.data, migrated: true };
+    }
+  }
+
+  const v1 = legacyV1Schema.safeParse(input);
   if (v1.success) {
-    const migratedState: AppState = {
+    const migrated: AppState = {
       version: STORAGE_VERSION,
       name: v1.data.name,
       openedDoors: v1.data.openedDoors,
@@ -257,13 +372,15 @@ export function parseAndMigrateAppState(
         })),
       },
       cosmetics: defaultCosmetics(),
+      cat: defaultCompanionCat(),
+      streak: defaultStreakState(),
       gifts: [],
       settings: v1.data.settings,
     };
-    return { success: true, data: migratedState, migrated: true };
+    return { success: true, data: migrated, migrated: true };
   }
 
   return { success: false };
 }
 
-export const appStateSchema = appStateV2Schema;
+export const appStateSchema = appStateV3Schema;

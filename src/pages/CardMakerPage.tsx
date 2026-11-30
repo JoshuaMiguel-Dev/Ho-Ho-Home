@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { CompanionCatSvg } from '../art/CompanionCatSvg';
 import { PlaceableArt } from '../art/FurnitureArt';
 import { RoomSceneSvg } from '../art/RoomSceneSvg';
 import { appName } from '../config/app';
@@ -149,11 +150,11 @@ export function CardMakerPage() {
       ctx.textAlign = 'center';
       ctx.fillText(appName, canvas.width / 2, 124);
 
-      // Framed scene box (910 x 650, exact 7:5 ratio)
-      const sceneX = 85;
-      const sceneY = 175;
-      const sceneW = 910;
-      const sceneH = 650;
+      // Framed scene box (880 x 660, exact 4:3 ratio for 8x6 room)
+      const sceneX = 100;
+      const sceneY = 170;
+      const sceneW = 880;
+      const sceneH = 660;
 
       // Offset paper-cut shadow
       ctx.fillStyle = '#4A2F27';
@@ -239,12 +240,14 @@ export function CardMakerPage() {
           <svg
             ref={exportSvgRef}
             xmlns="http://www.w3.org/2000/svg"
-            viewBox="0 0 700 500"
+            viewBox="0 0 800 600"
             className="block h-auto w-full"
             role="img"
-            aria-label={`Card preview featuring ${roomMeta.title} with ${placements.length} placed items`}
+            aria-label={`Card preview featuring ${roomMeta.title} with ${placements.length} placed items and ${state.cat.name} the cat`}
           >
-            <RoomSceneSvg room={selectedRoom} cosmetics={state.cosmetics} />
+            <svg x="0" y="0" width="800" height="600">
+              <RoomSceneSvg room={selectedRoom} cosmetics={state.cosmetics} />
+            </svg>
             {[...placements]
               .sort((a, b) => a.row - b.row)
               .map((item) => {
@@ -253,14 +256,14 @@ export function CardMakerPage() {
                 const size = Math.round(100 * clampedScale);
                 const x = Math.max(
                   0,
-                  Math.min(700 - size, item.col * 100 + (100 - size) / 2),
+                  Math.min(800 - size, item.col * 100 + (100 - size) / 2),
                 );
                 const y =
                   anchor === 'bottom'
                     ? Math.max(0, (item.row + 1) * 100 - size)
                     : Math.max(
                         0,
-                        Math.min(500 - size, item.row * 100 + (100 - size) / 2),
+                        Math.min(600 - size, item.row * 100 + (100 - size) / 2),
                       );
                 return (
                   <svg
@@ -275,6 +278,9 @@ export function CardMakerPage() {
                   </svg>
                 );
               })}
+            <svg x="96" y="484" width="114" height="100" viewBox="0 0 96 84">
+              <CompanionCatSvg cat={state.cat} className="h-full w-full" />
+            </svg>
           </svg>
         </div>
 

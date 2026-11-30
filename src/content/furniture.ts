@@ -161,10 +161,17 @@ export const SKY_MOOD_OPTIONS: ReadonlyArray<{
   id: SkyMoodId;
   label: string;
   swatch: string;
+  rewardOnly?: boolean;
 }> = [
   { id: 'twilight-snow', label: 'Winter Dusk', swatch: '#DCEBF5' },
   { id: 'starry-night', label: 'Starry Night', swatch: '#28455C' },
   { id: 'morning-frost', label: 'Frosty Morning', swatch: '#EAF4FA' },
+  {
+    id: 'aurora-glow',
+    label: 'Aurora Sky',
+    swatch: '#1F4D3A',
+    rewardOnly: true,
+  },
 ];
 
 export const CAT_HAT_OPTIONS: ReadonlyArray<{
@@ -175,6 +182,7 @@ export const CAT_HAT_OPTIONS: ReadonlyArray<{
   { id: 'reindeer-beanie', label: 'Pine Beanie' },
   { id: 'gold-crown', label: 'Star Crown' },
   { id: 'cozy-scarf', label: 'Cozy Bow' },
+  { id: 'none', label: 'No Hat' },
 ];
 
 export interface PlaceableDisplayMetrics {
@@ -199,6 +207,7 @@ const PLACEABLE_SCALE_MAP: Partial<Record<PlaceableId, number>> = {
   bookshelf: 1.42,
   'floor-lamp': 1.42,
   'lamp-post': 1.45,
+  'aurora-crystal-tree': 1.24,
   // Medium floor & yard furniture
   armchair: 1.28,
   'rocking-chair': 1.28,

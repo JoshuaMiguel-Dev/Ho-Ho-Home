@@ -38,7 +38,10 @@ import {
   type DecorationId,
   type PlaceableId,
 } from '../types/app';
+import { getStreakSummary } from '../utils/streak';
+import { CatWardrobeDrawer } from './CatWardrobeDrawer';
 import { CosmeticsDrawer } from './CosmeticsDrawer';
+import { RoomCatCompanion } from './RoomCatCompanion';
 
 const GRID_CELLS: ReadonlyArray<{ col: number; row: number; id: string }> =
   Array.from({ length: ROOM_GRID_ROWS }, (_, row) =>
@@ -56,6 +59,9 @@ function parseCellId(id: string): { col: number; row: number } | null {
 }
 
 function getPlaceableName(id: PlaceableId): string {
+  if (id === 'aurora-crystal-tree') {
+    return 'Aurora Globe';
+  }
   if (isFurnitureId(id)) {
     return getFurnitureById(id).name;
   }
@@ -295,7 +301,7 @@ function RoomGridCell({
 }
 
 export function CozyRoomBoard() {
-  const { state, setActiveRoom, placeItem, removeItem } = useAppState();
+  const { state, now, setActiveRoom, placeItem, removeItem } = useAppState();
   const [trayTab, setTrayTab] = useState<TrayTab>(() =>
     state.openedDoors.length > 0 ? 'advent' : 'furniture',
   );
@@ -304,6 +310,10 @@ export function CozyRoomBoard() {
   const [justPlacedId, setJustPlacedId] = useState<PlaceableId | null>(null);
   const [announcement, setAnnouncement] = useState('');
   const cellRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const streakSummary = useMemo(
+    () => getStreakSummary(state.streak, now),
+    [state.streak, now],
+  );
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -334,10 +344,22 @@ export function CozyRoomBoard() {
     [activePlacements],
   );
 
-  const trayAdventItems = useMemo(
-    () => unlockedDecorations.filter((item) => !placedIds.has(item.id)),
-    [unlockedDecorations, placedIds],
-  );
+  const trayAdventItems = useMemo(() => {
+    const items: Array<{ id: PlaceableId; name: string; badge?: string }> = [];
+    if (streakSummary.rewardUnlocked && !placedIds.has('aurora-crystal-tree')) {
+      items.push({
+        id: 'aurora-crystal-tree',
+        name: 'Aurora Globe',
+        badge: 'Star',
+      });
+    }
+    for (const item of unlockedDecorations) {
+      if (!placedIds.has(item.id)) {
+        items.push({ id: item.id, name: item.name });
+      }
+    }
+    return items;
+  }, [streakSummary.rewardUnlocked, unlockedDecorations, placedIds]);
 
   const trayFurnitureItems = useMemo(() => {
     const available = FURNITURE_ITEMS.filter((item) => !placedIds.has(item.id));
@@ -558,19 +580,21 @@ export function CozyRoomBoard() {
           </div>
         )}
 
-        {/* Active Room / Garden SVG + 7x5 snapping grid */}
+        {/* Active Room / Garden SVG + roomy 8x6 snapping grid + roaming cat */}
         <div className="diorama-card relative overflow-hidden bg-cream">
           <div className="flex items-center justify-between border-b-2 border-cocoa bg-snow/80 px-3.5 py-1.5 text-xs font-bold text-pine">
             <span>{activeRoomMeta.title}</span>
-            <span className="text-cocoa/80">{activePlacements.length} placed</span>
+            <span className="text-cocoa/80">
+              {activePlacements.length}/48 spots filled
+            </span>
           </div>
-          <div className="relative aspect-[7/5] w-full">
+          <div className="relative aspect-[4/3] w-full">
             <RoomSceneSvg room={state.activeRoom} cosmetics={state.cosmetics} />
 
             <div
               role="group"
               aria-label={`${activeRoomMeta.title} decoration grid`}
-              className="absolute inset-0 grid grid-cols-7 grid-rows-5 p-1"
+              className="absolute inset-0 grid grid-cols-8 grid-rows-6 p-1"
             >
               {GRID_CELLS.map(({ col, row, id }) => (
                 <RoomGridCell
@@ -589,10 +613,13 @@ export function CozyRoomBoard() {
                 />
               ))}
             </div>
+
+            <RoomCatCompanion />
           </div>
         </div>
 
-        {/* Home Style & Cosmetics customizer */}
+        {/* Cat Companion Wardrobe + Home Style Cosmetics */}
+        <CatWardrobeDrawer />
         <CosmeticsDrawer />
 
         {/* Dual-tab Decoration & Furniture Tray */}
@@ -669,7 +696,7 @@ export function CozyRoomBoard() {
                 </div>
               </>
             )
-          ) : unlockedDecorations.length === 0 ? (
+          ) : unlockedDecorations.length === 0 && !streakSummary.rewardUnlocked ? (
             <div className="mt-3 rounded-xl border-2 border-dashed border-cocoa/45 bg-cream p-5 text-center">
               <p className="font-bold text-pine">
                 No advent keepsakes unwrapped yet!
@@ -702,6 +729,7 @@ export function CozyRoomBoard() {
                     key={item.id}
                     id={item.id}
                     name={item.name}
+                    badge={item.badge}
                     isSelected={selectedId === item.id}
                     onSelect={handleSelectItem}
                   />

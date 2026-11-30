@@ -1,6 +1,6 @@
-export const STORAGE_VERSION = 2 as const;
-export const ROOM_GRID_COLS = 7 as const;
-export const ROOM_GRID_ROWS = 5 as const;
+export const STORAGE_VERSION = 3 as const;
+export const ROOM_GRID_COLS = 8 as const;
+export const ROOM_GRID_ROWS = 6 as const;
 
 export const ROOM_IDS = ['living', 'bedroom', 'kitchen', 'garden'] as const;
 export type RoomId = (typeof ROOM_IDS)[number];
@@ -24,6 +24,7 @@ export const SKY_MOOD_IDS = [
   'twilight-snow',
   'starry-night',
   'morning-frost',
+  'aurora-glow',
 ] as const;
 export type SkyMoodId = (typeof SKY_MOOD_IDS)[number];
 
@@ -32,8 +33,34 @@ export const CAT_HAT_IDS = [
   'reindeer-beanie',
   'gold-crown',
   'cozy-scarf',
+  'none',
 ] as const;
 export type CatHatId = (typeof CAT_HAT_IDS)[number];
+
+export const CAT_COAT_IDS = [
+  'cream',
+  'ginger',
+  'tuxedo',
+  'snow',
+] as const;
+export type CatCoatId = (typeof CAT_COAT_IDS)[number];
+
+export const CAT_OUTFIT_IDS = [
+  'none',
+  'cranberry-scarf',
+  'pine-sweater',
+  'bell-collar',
+  'starlight-wings',
+] as const;
+export type CatOutfitId = (typeof CAT_OUTFIT_IDS)[number];
+
+export const CAT_PERSONALITY_IDS = [
+  'playful',
+  'sleepy',
+  'snack-lover',
+  'tree-guard',
+] as const;
+export type CatPersonalityId = (typeof CAT_PERSONALITY_IDS)[number];
 
 export const DECORATION_IDS = [
   'santa-cat',
@@ -81,7 +108,14 @@ export const FURNITURE_IDS = [
 
 export type FurnitureId = (typeof FURNITURE_IDS)[number];
 
-export const PLACEABLE_IDS = [...DECORATION_IDS, ...FURNITURE_IDS] as const;
+export const SPECIAL_REWARD_IDS = ['aurora-crystal-tree'] as const;
+export type SpecialRewardId = (typeof SPECIAL_REWARD_IDS)[number];
+
+export const PLACEABLE_IDS = [
+  ...DECORATION_IDS,
+  ...FURNITURE_IDS,
+  ...SPECIAL_REWARD_IDS,
+] as const;
 export type PlaceableId = (typeof PLACEABLE_IDS)[number];
 
 export type DoorDay =
@@ -105,6 +139,24 @@ export interface RoomCosmetics {
   catHat: CatHatId;
 }
 
+export interface CompanionCatState {
+  name: string;
+  coat: CatCoatId;
+  hat: CatHatId;
+  outfit: CatOutfitId;
+  personality: CatPersonalityId;
+  petCount: number;
+}
+
+export interface StreakState {
+  /** Local ISO dates (YYYY-MM-DD) when the user lit their daily Christmas bulb */
+  litDates: string[];
+  /** Last local ISO date (YYYY-MM-DD) when the user opened the Daily Note */
+  lastOpenedNoteDate: string | null;
+  /** Whether the 7-day Christmas Lights Special Reward has been claimed */
+  rewardClaimed: boolean;
+}
+
 export interface GiftItem {
   id: string;
   person: string;
@@ -125,6 +177,8 @@ export interface AppState {
   activeRoom: RoomId;
   roomLayouts: RoomLayouts;
   cosmetics: RoomCosmetics;
+  cat: CompanionCatState;
+  streak: StreakState;
   gifts: GiftItem[];
   settings: UserSettings;
 }

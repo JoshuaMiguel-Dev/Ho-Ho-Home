@@ -14,9 +14,10 @@ const WALL_PALETTE = {
 } as const;
 
 const SKY_PALETTE = {
-  'twilight-snow': { sky: '#DCEBF5', moon: '#E8B04B', star: '#FFF8EC', hill: '#FFF8EC' },
-  'starry-night': { sky: '#28455C', moon: '#E8B04B', star: '#FFF8EC', hill: '#DCEBF5' },
-  'morning-frost': { sky: '#EAF4FA', moon: '#E8B04B', star: '#B3262E', hill: '#FFF8EC' },
+  'twilight-snow': { sky: '#DCEBF5', moon: '#E8B04B', star: '#FFF8EC', hill: '#FFF8EC', aurora: false },
+  'starry-night': { sky: '#28455C', moon: '#E8B04B', star: '#FFF8EC', hill: '#DCEBF5', aurora: false },
+  'morning-frost': { sky: '#EAF4FA', moon: '#E8B04B', star: '#B3262E', hill: '#FFF8EC', aurora: false },
+  'aurora-glow': { sky: '#183834', moon: '#E8B04B', star: '#E8B04B', hill: '#DCEBF5', aurora: true },
 } as const;
 
 function WallBackdrop({ wallpaper }: { wallpaper: RoomCosmetics['wallpaper'] }) {
@@ -325,6 +326,12 @@ function GardenContent({ cosmetics }: { cosmetics: RoomCosmetics }) {
     <>
       {/* Winter outdoor sky */}
       <rect x="0" y="0" width="700" height="340" fill={sky.sky} />
+      {sky.aurora && (
+        <g opacity="0.6">
+          <path d="M-20 115 Q 160 40 340 105 Q 520 165 720 80" stroke="#4D9E7A" strokeWidth="36" strokeLinecap="round" fill="none" />
+          <path d="M-20 148 Q 200 72 390 132 Q 560 185 720 118" stroke="#E8B04B" strokeWidth="18" strokeLinecap="round" fill="none" opacity="0.7" />
+        </g>
+      )}
       <circle cx="585" cy="76" r="24" fill={sky.moon} />
       <circle cx="96" cy="64" r="4" fill={sky.star} />
       <circle cx="218" cy="48" r="3.5" fill={sky.star} />
@@ -394,6 +401,7 @@ export function RoomSceneSvg({
   return (
     <svg
       viewBox="0 0 700 500"
+      preserveAspectRatio="xMidYMid slice"
       fill="none"
       className="h-full w-full block select-none"
       role="img"

@@ -3,6 +3,7 @@ import { AppLogoSvg } from '../art/AppLogoSvg';
 import { appName } from '../config/app';
 import { useAppState } from '../context/AppStateContext';
 import { AmbientSoundPlayer } from './AmbientSoundPlayer';
+import { DailyNoteWidget } from './DailyNoteWidget';
 import {
   CalendarIcon,
   CardIcon,
@@ -48,7 +49,7 @@ export function Layout() {
       </a>
 
       <header className="sticky top-0 z-30 bg-pine text-cream border-b-[2.5px] border-cocoa">
-        <div className="mx-auto flex max-w-2xl items-center justify-between gap-2 px-3 sm:px-4 py-2">
+        <div className="mx-auto flex max-w-3xl items-center justify-between gap-2 px-3 sm:px-4 py-2">
           <div className="flex items-center gap-2 min-w-0">
             <AppLogoSvg
               catHat={state.cosmetics.catHat}
@@ -121,6 +122,8 @@ export function Layout() {
         )}
       </header>
 
+      <DailyNoteWidget />
+
       {(storageWarning || saveError) && (
         <div
           role="alert"
@@ -157,7 +160,7 @@ export function Layout() {
 
       <main
         id="main-content"
-        className="relative z-10 mx-auto w-full max-w-2xl flex-1 px-4 pt-5 pb-24"
+        className="relative z-10 mx-auto w-full max-w-3xl flex-1 px-3 sm:px-4 pt-5 pb-24"
       >
         <Outlet />
       </main>
@@ -166,7 +169,7 @@ export function Layout() {
         aria-label="Main navigation"
         className="fixed right-0 bottom-0 left-0 z-30 border-t-[2.5px] border-cocoa bg-cream/98"
       >
-        <ul className="mx-auto grid max-w-2xl grid-cols-5 gap-1 px-1.5 py-1.5">
+        <ul className="mx-auto grid max-w-3xl grid-cols-5 gap-1 px-1.5 py-1.5">
           {NAV_ITEMS.map(({ to, label, Icon, end }) => (
             <li key={to}>
               <NavLink

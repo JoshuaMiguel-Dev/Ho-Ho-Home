@@ -7,11 +7,17 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { giftInputSchema, MAX_GIFTS, userNameSchema } from '../schemas/storage';
+import {
+  catNameSchema,
+  giftInputSchema,
+  MAX_GIFTS,
+  userNameSchema,
+} from '../schemas/storage';
 import {
   ROOM_GRID_COLS,
   ROOM_GRID_ROWS,
   type AppState,
+  type CompanionCatState,
   type DoorDay,
   type GiftItem,
   type PlaceableId,
@@ -26,6 +32,7 @@ import {
   loadAppState,
   saveAppState,
 } from '../utils/storage';
+import { addLitDate, toLocalDateKey } from '../utils/streak';
 
 interface ActionResult {
   ok: boolean;
@@ -45,6 +52,12 @@ interface AppStateContextValue {
   placeItem: (itemId: PlaceableId, col: number, row: number) => void;
   removeItem: (itemId: PlaceableId) => void;
   updateCosmetics: (partial: Partial<RoomCosmetics>) => void;
+  setCatName: (rawName: string) => ActionResult;
+  updateCat: (partial: Partial<Omit<CompanionCatState, 'name' | 'petCount'>>) => void;
+  petCat: () => void;
+  openDailyNote: () => void;
+  lightTodaysBulb: () => void;
+  claimStreakReward: () => void;
   addGift: (input: { person: string; idea: string; budget: number }) => ActionResult;
   toggleGiftBought: (giftId: string) => void;
   deleteGift: (giftId: string) => void;
@@ -223,10 +236,86 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       commitState((prev) => ({
         ...prev,
         cosmetics: { ...prev.cosmetics, ...partial },
+        cat:
+          partial.catHat !== undefined
+            ? { ...prev.cat, hat: partial.catHat }
+            : prev.cat,
       }));
     },
     [commitState],
   );
+
+  const setCatName = useCallback(
+    (rawName: string): ActionResult => {
+      const parsed = catNameSchema.safeParse(rawName);
+      if (!parsed.success) {
+        return {
+          ok: false,
+          error: parsed.error.issues[0]?.message ?? 'Please enter a valid cat name.',
+        };
+      }
+      commitState((prev) => ({
+        ...prev,
+        cat: { ...prev.cat, name: parsed.data },
+      }));
+      return { ok: true };
+    },
+    [commitState],
+  );
+
+  const updateCat = useCallback(
+    (partial: Partial<Omit<CompanionCatState, 'name' | 'petCount'>>) => {
+      commitState((prev) => ({
+        ...prev,
+        cat: { ...prev.cat, ...partial },
+        cosmetics:
+          partial.hat !== undefined
+            ? { ...prev.cosmetics, catHat: partial.hat }
+            : prev.cosmetics,
+      }));
+    },
+    [commitState],
+  );
+
+  const petCat = useCallback(() => {
+    commitState((prev) => ({
+      ...prev,
+      cat: { ...prev.cat, petCount: Math.min(1_000_000, prev.cat.petCount + 1) },
+    }));
+  }, [commitState]);
+
+  const openDailyNote = useCallback(() => {
+    const todayKey = toLocalDateKey(now);
+    commitState((prev) => ({
+      ...prev,
+      streak: {
+        ...prev.streak,
+        lastOpenedNoteDate: todayKey,
+        litDates: addLitDate(prev.streak.litDates, todayKey),
+      },
+    }));
+  }, [commitState, now]);
+
+  const lightTodaysBulb = useCallback(() => {
+    const todayKey = toLocalDateKey(now);
+    commitState((prev) => ({
+      ...prev,
+      streak: {
+        ...prev.streak,
+        litDates: addLitDate(prev.streak.litDates, todayKey),
+      },
+    }));
+  }, [commitState, now]);
+
+  const claimStreakReward = useCallback(() => {
+    commitState((prev) => ({
+      ...prev,
+      streak: {
+        ...prev.streak,
+        rewardClaimed: true,
+      },
+    }));
+  }, [commitState]);
 
   const addGift = useCallback(
     (input: { person: string; idea: string; budget: number }): ActionResult => {
@@ -330,6 +419,12 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       placeItem,
       removeItem,
       updateCosmetics,
+      setCatName,
+      updateCat,
+      petCat,
+      openDailyNote,
+      lightTodaysBulb,
+      claimStreakReward,
       addGift,
       toggleGiftBought,
       deleteGift,
@@ -350,6 +445,12 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
       placeItem,
       removeItem,
       updateCosmetics,
+      setCatName,
+      updateCat,
+      petCat,
+      openDailyNote,
+      lightTodaysBulb,
+      claimStreakReward,
       addGift,
       toggleGiftBought,
       deleteGift,

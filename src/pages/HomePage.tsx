@@ -1,5 +1,6 @@
 import { CountdownBanner } from '../components/CountdownBanner';
 import { CozyRoomBoard } from '../components/CozyRoomBoard';
+import { StreakLightsBar } from '../components/StreakLightsBar';
 import { useAppState } from '../context/AppStateContext';
 
 export function HomePage() {
@@ -12,11 +13,12 @@ export function HomePage() {
           Welcome home, {state.name}!
         </h1>
         <p className="mt-1 text-base text-cocoa">
-          Arrange your collected keepsakes anywhere in the room—every change saves automatically.
+          Furnish your rooms and garden, dress up {state.cat.name}, and light a bulb every day.
         </p>
       </div>
 
       <CountdownBanner />
+      <StreakLightsBar />
       <CozyRoomBoard />
     </section>
   );

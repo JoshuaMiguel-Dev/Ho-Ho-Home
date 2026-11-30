@@ -5,7 +5,10 @@ import { useAppState } from '../context/AppStateContext';
 type GiftFilter = 'all' | 'todo' | 'bought';
 
 function formatCurrency(amount: number): string {
-  return `$${amount.toFixed(2)}`;
+  return `₱${amount.toLocaleString('en-PH', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
 }
 
 export function GiftsPage() {
@@ -49,7 +52,7 @@ export function GiftsPage() {
     const numericBudget =
       budgetText.trim() === '' ? 0 : Number(budgetText.trim());
     if (!Number.isFinite(numericBudget)) {
-      setError('Please enter a valid budget number (or leave blank for $0).');
+      setError('Please enter a valid budget number (or leave blank for ₱0).');
       return;
     }
 
@@ -142,7 +145,7 @@ export function GiftsPage() {
               htmlFor="gift-budget"
               className="block text-sm font-bold text-cocoa"
             >
-              Budget ($)
+              Budget (₱)
             </label>
             <input
               id="gift-budget"
@@ -156,7 +159,7 @@ export function GiftsPage() {
                 setBudgetText(e.target.value);
                 if (error) setError(null);
               }}
-              placeholder="25.00"
+              placeholder="350.00"
               className="mt-1 min-h-[46px] w-full rounded-xl border-[2.5px] border-cocoa bg-cream px-3.5 py-2 text-base text-cocoa"
             />
           </div>

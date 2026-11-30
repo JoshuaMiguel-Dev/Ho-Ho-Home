@@ -7,11 +7,13 @@ import {
   WALLPAPER_OPTIONS,
 } from '../content/furniture';
 import { useAppState } from '../context/AppStateContext';
-import { SparkleIcon } from './NavIcons';
+import { getStreakSummary } from '../utils/streak';
+import { LockIcon, SparkleIcon } from './NavIcons';
 
 export function CosmeticsDrawer() {
-  const { state, updateCosmetics } = useAppState();
+  const { state, now, updateCosmetics } = useAppState();
   const [open, setOpen] = useState(false);
+  const auroraUnlocked = getStreakSummary(state.streak, now).rewardUnlocked;
 
   return (
     <section
@@ -119,26 +121,37 @@ export function CosmeticsDrawer() {
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
               {SKY_MOOD_OPTIONS.map((opt) => {
+                const locked = opt.rewardOnly && !auroraUnlocked;
                 const active = state.cosmetics.skyMood === opt.id;
                 return (
                   <button
                     key={opt.id}
                     type="button"
+                    disabled={locked}
                     aria-pressed={active}
                     onClick={() => updateCosmetics({ skyMood: opt.id })}
                     className={[
-                      'diorama-btn inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-bold cursor-pointer',
-                      active
-                        ? 'bg-pine text-cream'
-                        : 'bg-cream text-cocoa hover:bg-snow',
+                      'diorama-btn inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-bold',
+                      locked
+                        ? 'bg-cream/65 text-cocoa/60 cursor-not-allowed'
+                        : active
+                          ? 'bg-pine text-cream cursor-pointer'
+                          : 'bg-cream text-cocoa hover:bg-snow cursor-pointer',
                     ].join(' ')}
                   >
-                    <span
-                      aria-hidden="true"
-                      className="h-4 w-4 rounded-full border-2 border-cocoa shrink-0"
-                      style={{ backgroundColor: opt.swatch }}
-                    />
-                    <span>{opt.label}</span>
+                    {locked ? (
+                      <LockIcon className="h-3.5 w-3.5" />
+                    ) : (
+                      <span
+                        aria-hidden="true"
+                        className="h-4 w-4 rounded-full border-2 border-cocoa shrink-0"
+                        style={{ backgroundColor: opt.swatch }}
+                      />
+                    )}
+                    <span>
+                      {opt.label}
+                      {locked ? ' (7-day Light Streak)' : ''}
+                    </span>
                   </button>
                 );
               })}

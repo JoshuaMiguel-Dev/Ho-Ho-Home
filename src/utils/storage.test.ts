@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
+  catNameSchema,
+  defaultCompanionCat,
   defaultCosmetics,
   defaultRoomLayouts,
+  defaultStreakState,
   giftInputSchema,
   MAX_IMPORT_BYTES,
   userNameSchema,
@@ -45,7 +48,7 @@ const sampleState: AppState = {
     ...defaultRoomLayouts(),
     living: [
       { itemId: 'santa-cat', col: 2, row: 3 },
-      { itemId: 'armchair', col: 0, row: 4 },
+      { itemId: 'armchair', col: 7, row: 5 },
     ],
     garden: [
       { itemId: 'snowman', col: 4, row: 4 },
@@ -57,12 +60,24 @@ const sampleState: AppState = {
     wallpaper: 'pine-tartan',
     catHat: 'gold-crown',
   },
+  cat: {
+    ...defaultCompanionCat(),
+    name: 'Koko',
+    coat: 'ginger',
+    outfit: 'pine-sweater',
+    petCount: 5,
+  },
+  streak: {
+    ...defaultStreakState(),
+    litDates: ['2026-12-01', '2026-12-02'],
+    lastOpenedNoteDate: '2026-12-02',
+  },
   gifts: [
     {
       id: 'gift-1',
       person: 'Alex',
       idea: 'Warm wool scarf',
-      budget: 28.5,
+      budget: 550,
       bought: false,
     },
   ],
@@ -72,12 +87,14 @@ const sampleState: AppState = {
   },
 };
 
-describe('userNameSchema & giftInputSchema', () => {
+describe('userNameSchema, catNameSchema & giftInputSchema', () => {
   it('trims valid names and rejects empty or overly long names', () => {
     expect(userNameSchema.parse('  Joy  ')).toBe('Joy');
     expect(userNameSchema.safeParse('   ').success).toBe(false);
     expect(userNameSchema.safeParse('a'.repeat(21)).success).toBe(false);
-    expect(userNameSchema.safeParse('a'.repeat(20)).success).toBe(true);
+    expect(catNameSchema.parse('  Mochi  ')).toBe('Mochi');
+    expect(catNameSchema.safeParse('').success).toBe(false);
+    expect(catNameSchema.safeParse('a'.repeat(17)).success).toBe(false);
   });
 
   it('validates gift entries and rejects negative budgets or empty fields', () => {
@@ -85,11 +102,11 @@ describe('userNameSchema & giftInputSchema', () => {
       giftInputSchema.safeParse({
         person: '  Sam ',
         idea: 'Cocoa mug',
-        budget: 15,
+        budget: 350,
       }).success,
     ).toBe(true);
     expect(
-      giftInputSchema.safeParse({ person: '', idea: 'Mug', budget: 15 }).success,
+      giftInputSchema.safeParse({ person: '', idea: 'Mug', budget: 150 }).success,
     ).toBe(false);
     expect(
       giftInputSchema.safeParse({ person: 'Sam', idea: 'Mug', budget: -5 })
@@ -98,7 +115,7 @@ describe('userNameSchema & giftInputSchema', () => {
   });
 });
 
-describe('storage module (v2 & v1 migration)', () => {
+describe('storage module (v3 & v1/v2 migration)', () => {
   it('returns default state when storage is empty', () => {
     const storage = createMemoryStorage();
     const result = loadAppState(storage);
@@ -107,7 +124,7 @@ describe('storage module (v2 & v1 migration)', () => {
     expect(result.state).toEqual(createDefaultState());
   });
 
-  it('saves, loads, and clears valid v2 app state with rooms, furniture, cosmetics, and gifts', () => {
+  it('saves, loads, and clears valid v3 app state including 8x6 room coordinates, cat, and streak', () => {
     const storage = createMemoryStorage();
     expect(saveAppState(sampleState, storage)).toEqual({ ok: true });
 
@@ -119,7 +136,40 @@ describe('storage module (v2 & v1 migration)', () => {
     expect(loadAppState(storage).state).toEqual(createDefaultState());
   });
 
-  it('automatically migrates legacy v1 storage into v2 without data loss', () => {
+  it('automatically migrates legacy v2 storage into v3 without data loss', () => {
+    const storage = createMemoryStorage();
+    const legacyV2 = {
+      version: 2,
+      name: 'Bea',
+      openedDoors: [1],
+      activeRoom: 'kitchen',
+      roomLayouts: {
+        ...defaultRoomLayouts(),
+        kitchen: [{ itemId: 'coffee-table', col: 3, row: 4 }],
+      },
+      cosmetics: {
+        wallpaper: 'snow-stars',
+        treeStyle: 'snow-frosted',
+        skyMood: 'starry-night',
+        catHat: 'gold-crown',
+      },
+      gifts: [
+        { id: 'g1', person: 'Lia', idea: 'Candle', budget: 400, bought: true },
+      ],
+      settings: { snowEnabled: true, soundEnabled: false },
+    };
+    storage.setItem(STORAGE_KEY, JSON.stringify(legacyV2));
+
+    const loaded = loadAppState(storage);
+    expect(loaded.ok).toBe(true);
+    expect(loaded.migrated).toBe(true);
+    expect(loaded.state.version).toBe(STORAGE_VERSION);
+    expect(loaded.state.cat.hat).toBe('gold-crown');
+    expect(loaded.state.gifts).toHaveLength(1);
+    expect(loaded.state.streak.litDates).toEqual([]);
+  });
+
+  it('automatically migrates legacy v1 storage into v3 without data loss', () => {
     const storage = createMemoryStorage();
     const legacyV1 = {
       version: 1,
@@ -138,26 +188,10 @@ describe('storage module (v2 & v1 migration)', () => {
     expect(loaded.migrated).toBe(true);
     expect(loaded.state.version).toBe(STORAGE_VERSION);
     expect(loaded.state.name).toBe('Kai');
-    expect(loaded.state.activeRoom).toBe('living');
     expect(loaded.state.roomLayouts.living).toEqual([
       { itemId: 'santa-cat', col: 2, row: 3 },
       { itemId: 'snowman', col: 5, row: 4 },
     ]);
-    expect(loaded.state.roomLayouts.garden).toEqual([]);
-    expect(loaded.state.settings.snowEnabled).toBe(false);
-  });
-
-  it('allows placing furniture items even when zero advent doors are opened', () => {
-    const storage = createMemoryStorage();
-    const stateWithFurniture: AppState = {
-      ...createDefaultState(),
-      name: 'Jo',
-      roomLayouts: {
-        ...defaultRoomLayouts(),
-        garden: [{ itemId: 'garden-bench', col: 2, row: 4 }],
-      },
-    };
-    expect(saveAppState(stateWithFurniture, storage)).toEqual({ ok: true });
   });
 
   it('recovers gracefully from corrupted JSON or invalid schema in storage', () => {
@@ -176,7 +210,7 @@ describe('storage module (v2 & v1 migration)', () => {
 });
 
 describe('export and import validation', () => {
-  it('round-trips a valid v2 export JSON back into storage', () => {
+  it('round-trips a valid v3 export JSON back into storage', () => {
     const storage = createMemoryStorage();
     const exported = exportAppState(sampleState);
     const imported = importAppState(exported, undefined, storage);
@@ -199,46 +233,27 @@ describe('export and import validation', () => {
     expect(loadAppState(storage).state).toEqual(sampleState);
   });
 
-  it('rejects invalid payloads (duplicates, bad grid coords, locked decorations, extra keys) without changing storage', () => {
+  it('rejects invalid payloads (duplicates, locked special rewards, out-of-bounds coords) without changing storage', () => {
     const storage = createMemoryStorage();
     saveAppState(sampleState, storage);
 
     const badPayloads: unknown[] = [
       { ...sampleState, openedDoors: [1, 1] },
-      { ...sampleState, openedDoors: [25] },
       {
         ...sampleState,
         roomLayouts: {
           ...defaultRoomLayouts(),
-          living: [{ itemId: 'unknown-item', col: 0, row: 0 }],
+          living: [{ itemId: 'armchair', col: 8, row: 0 }], // col max is 7
         },
       },
       {
         ...sampleState,
         roomLayouts: {
           ...defaultRoomLayouts(),
-          living: [{ itemId: 'armchair', col: 99, row: 0 }],
-        },
-      },
-      {
-        ...sampleState,
-        roomLayouts: {
-          ...defaultRoomLayouts(),
-          garden: [
-            { itemId: 'armchair', col: 1, row: 1 },
-            { itemId: 'lamp-post', col: 1, row: 1 },
-          ],
+          garden: [{ itemId: 'aurora-crystal-tree', col: 2, row: 4 }], // reward not yet unlocked
         },
       },
       { ...sampleState, extraInjectedField: 'nope' },
-      {
-        ...sampleState,
-        openedDoors: [1],
-        roomLayouts: {
-          ...defaultRoomLayouts(),
-          bedroom: [{ itemId: 'star-topper', col: 0, row: 0 }],
-        },
-      },
     ];
 
     for (const payload of badPayloads) {

@@ -220,6 +220,58 @@ export function PlaceableArt({
   className?: string;
   label?: string;
 }) {
+  if (id === 'aurora-crystal-tree') {
+    return (
+      <svg
+        viewBox="0 0 80 80"
+        fill="none"
+        className={className}
+        role={label ? 'img' : undefined}
+        aria-label={label}
+        aria-hidden={label ? undefined : true}
+      >
+        <ellipse cx="40" cy="72" rx="22" ry="4.5" fill={STROKE} opacity="0.18" />
+        {/* Golden crystal pedestal */}
+        <path
+          d="M22 61 H58 L62 70 H18 Z"
+          fill="#E8B04B"
+          stroke={STROKE}
+          strokeWidth="3.2"
+          strokeLinejoin="round"
+        />
+        {/* Glowing crystal snow globe */}
+        <circle
+          cx="40"
+          cy="38"
+          r="25"
+          fill="#28455C"
+          stroke={STROKE}
+          strokeWidth="3.5"
+        />
+        {/* Aurora ribbon inside globe */}
+        <path
+          d="M20 34 Q 34 22 44 32 Q 52 40 60 28"
+          stroke="#DCEBF5"
+          strokeWidth="5"
+          strokeLinecap="round"
+          opacity="0.7"
+        />
+        {/* Golden crystal tree */}
+        <path
+          d="M40 19 L52 48 H28 Z"
+          fill="#1F4D3A"
+          stroke="#E8B04B"
+          strokeWidth="2.8"
+          strokeLinejoin="round"
+        />
+        <circle cx="40" cy="18" r="4" fill="#E8B04B" stroke={STROKE} strokeWidth="2" />
+        <circle cx="30" cy="27" r="2.2" fill="#FFF8EC" />
+        <circle cx="51" cy="24" r="2.4" fill="#E8B04B" />
+        <circle cx="27" cy="41" r="2" fill="#FFF8EC" />
+        <circle cx="53" cy="39" r="2.2" fill="#FFF8EC" />
+      </svg>
+    );
+  }
   if (isFurnitureId(id)) {
     return <FurnitureArt id={id} className={className} label={label} />;
   }

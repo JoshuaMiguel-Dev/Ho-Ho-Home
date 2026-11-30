@@ -1,7 +1,9 @@
 import {
-  appStateV2Schema,
+  appStateV3Schema,
+  defaultCompanionCat,
   defaultCosmetics,
   defaultRoomLayouts,
+  defaultStreakState,
   MAX_IMPORT_BYTES,
   parseAndMigrateAppState,
 } from '../schemas/storage';
@@ -36,6 +38,8 @@ export function createDefaultState(): AppState {
     activeRoom: 'living',
     roomLayouts: defaultRoomLayouts(),
     cosmetics: defaultCosmetics(),
+    cat: defaultCompanionCat(),
+    streak: defaultStreakState(),
     gifts: [],
     settings: {
       snowEnabled: true,
@@ -111,7 +115,7 @@ export function saveAppState(
   state: AppState,
   storage: Storage | null = getDefaultStorage(),
 ): SaveStateResult {
-  const validated = appStateV2Schema.safeParse(state);
+  const validated = appStateV3Schema.safeParse(state);
   if (!validated.success) {
     return {
       ok: false,
@@ -144,7 +148,7 @@ export function clearAppState(storage: Storage | null = getDefaultStorage()): vo
 }
 
 export function exportAppState(state: AppState): string {
-  const validated = appStateV2Schema.parse(state);
+  const validated = appStateV3Schema.parse(state);
   return JSON.stringify(validated, null, 2);
 }
 
